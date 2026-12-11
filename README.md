@@ -5,6 +5,8 @@
 > Model-driven coding: one authoritative SysML v2 system model in, deterministic oracles and
 > incrementally-maintained code out.
 
+**项目主页**：<https://modelcoding.cn> ｜ **代码仓库**：<https://github.com/chenpidev/modelcoding>
+
 ---
 
 ## 这个仓库想解决什么
@@ -54,6 +56,14 @@ modelcoding/
 ## 参与
 
 早期阶段，欢迎提 Issue 讨论方向与优先级。代码尚未开放时，先在 Issue 里描述你的场景即可。
+
+## 链接
+
+| 入口 | 地址 |
+|---|---|
+| 项目主页 | <https://modelcoding.cn> |
+| 代码仓库 | <https://github.com/chenpidev/modelcoding> |
+| 讨论与问题 | <https://github.com/chenpidev/modelcoding/issues> |
 
 ## 许可
 
