@@ -1,0 +1,16 @@
+{
+  "cond": "P",
+  "k": "2",
+  "usage": {
+    "prompt_tokens": 134,
+    "completion_tokens": 591,
+    "total_tokens": 725,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 134,
+    "latency_ms": 2613,
+    "model_returned": "deepseek-flash"
+  }
+}

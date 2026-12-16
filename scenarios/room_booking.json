@@ -1,0 +1,167 @@
+[
+  {
+    "id": "R1_Duration_at_open",
+    "target": "RoomBooking::R1_Duration",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 480,
+        "e": 540
+      }
+    ],
+    "derived_from": "<= 下界取等"
+  },
+  {
+    "id": "R1_Duration_below_open",
+    "target": "RoomBooking::R1_Duration",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 479,
+        "e": 539
+      }
+    ],
+    "derived_from": "<= 下界减 1"
+  },
+  {
+    "id": "R1_Duration_at_close",
+    "target": "RoomBooking::R1_Duration",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 1020,
+        "e": 1080
+      }
+    ],
+    "derived_from": "<= 上界取等"
+  },
+  {
+    "id": "R1_Duration_above_close",
+    "target": "RoomBooking::R1_Duration",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 1020,
+        "e": 1081
+      }
+    ],
+    "derived_from": "<= 上界加 1"
+  },
+  {
+    "id": "R2_NoOverlap_touch",
+    "target": "RoomBooking::R2_NoOverlap",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 540,
+        "e": 600
+      },
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 600,
+        "e": 660
+      }
+    ],
+    "derived_from": "<= 相邻取等"
+  },
+  {
+    "id": "R2_NoOverlap_overlap",
+    "target": "RoomBooking::R2_NoOverlap",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 540,
+        "e": 600
+      },
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 570,
+        "e": 630
+      }
+    ],
+    "derived_from": "<= 真重叠"
+  },
+  {
+    "id": "R3_FieldOrder_zero",
+    "target": "RoomBooking::R3_FieldOrder",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 600,
+        "e": 600
+      }
+    ],
+    "derived_from": "< 取等（零长）"
+  },
+  {
+    "id": "R3_FieldOrder_inverted",
+    "target": "RoomBooking::R3_FieldOrder",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 700,
+        "e": 600
+      }
+    ],
+    "derived_from": "< 倒置"
+  },
+  {
+    "id": "R5_Granularity_exact",
+    "target": "RoomBooking::R5_Granularity",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 600,
+        "e": 615
+      }
+    ],
+    "derived_from": ">= 15 取等"
+  },
+  {
+    "id": "R5_Granularity_below",
+    "target": "RoomBooking::R5_Granularity",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 600,
+        "e": 614
+      }
+    ],
+    "derived_from": ">= 15 减 1"
+  },
+  {
+    "id": "R4_release_rebook",
+    "target": "RoomBooking::R4_Release",
+    "ops": [
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 540,
+        "e": 600
+      },
+      {
+        "op": "cancel",
+        "id": "@last"
+      },
+      {
+        "op": "book",
+        "room": "R1",
+        "s": 540,
+        "e": 600
+      }
+    ],
+    "derived_from": "取消后同段可重订"
+  }
+]

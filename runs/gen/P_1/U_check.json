@@ -1,0 +1,22 @@
+{
+  "U1": {
+    "pass": false,
+    "evidence": "from datetime import datetime, time；字段为 datetime"
+  },
+  "U2": {
+    "pass": true,
+    "evidence": "Booking(booking_id, room, start, end)"
+  },
+  "U3": {
+    "pass": true,
+    "evidence": "a_start < b_end and b_start < a_end（相接不算冲突）"
+  },
+  "U4": {
+    "pass": true,
+    "evidence": "_bookings.pop(booking_id)"
+  },
+  "U5": {
+    "pass": false,
+    "evidence": "代码中无 15 分钟相关判断"
+  }
+}

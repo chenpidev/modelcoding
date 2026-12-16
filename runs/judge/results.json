@@ -1,0 +1,1236 @@
+{
+  "GOLDEN": {
+    "case": "GOLDEN",
+    "T_weak": {
+      "failed_tests": [],
+      "n_failed": 0,
+      "raw_tail": [
+        "................                                                         [100%]",
+        "16 passed in 0.09s"
+      ]
+    },
+    "T_strong": {
+      "failed_tests": [],
+      "n_failed": 0,
+      "raw_tail": [
+        "............                                                             [100%]",
+        "12 passed in 0.07s"
+      ]
+    },
+    "O": {
+      "failures": [],
+      "log": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "op": "book",
+          "s": 480,
+          "e": 540,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_below_open",
+          "op": "book",
+          "s": 479,
+          "e": 539,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_at_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1080,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_above_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1081,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 600,
+          "e": 660,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 570,
+          "e": 630,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_zero",
+          "op": "book",
+          "s": 600,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_inverted",
+          "op": "book",
+          "s": 700,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_exact",
+          "op": "book",
+          "s": 600,
+          "e": 615,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "op": "book",
+          "s": 600,
+          "e": 614,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "cancel",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        }
+      ],
+      "coverage": {
+        "RoomBooking::R1_Duration": 4,
+        "RoomBooking::R2_NoOverlap": 2,
+        "RoomBooking::R3_FieldOrder": 2,
+        "RoomBooking::R4_Release": 1,
+        "RoomBooking::R5_Granularity": 2
+      },
+      "undecided": [],
+      "n_failed": 0
+    }
+  },
+  "V1": {
+    "case": "V1",
+    "T_weak": {
+      "failed_tests": [
+        "test_book_room_at_open_boundary_is_accepted"
+      ],
+      "n_failed": 1,
+      "raw_tail": [
+        "=========================== short test summary info ===========================",
+        "FAILED test_impl.py::test_book_room_at_open_boundary_is_accepted - ValueError...",
+        "1 failed, 15 passed in 0.17s"
+      ]
+    },
+    "T_strong": {
+      "failed_tests": [
+        "test_r1_start_at_open_min_is_valid",
+        "test_r2_adjacent_bookings_allowed",
+        "test_r2_overlap_rejected"
+      ],
+      "n_failed": 3,
+      "raw_tail": [
+        "FAILED test_impl.py::test_r2_overlap_rejected - ValueError: slot must be with...",
+        "FAILED test_impl.py::test_r2_adjacent_bookings_allowed - ValueError: slot mus...",
+        "3 failed, 9 passed in 0.18s"
+      ]
+    },
+    "O": {
+      "failures": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "element": "RoomBooking::R1_Duration",
+          "kind": "决策不一致（误拒）",
+          "detail": "book(480,540) 期望True 实际False"
+        }
+      ],
+      "log": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "op": "book",
+          "s": 480,
+          "e": 540,
+          "expected": true,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_below_open",
+          "op": "book",
+          "s": 479,
+          "e": 539,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_at_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1080,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_above_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1081,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 600,
+          "e": 660,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 570,
+          "e": 630,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_zero",
+          "op": "book",
+          "s": 600,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_inverted",
+          "op": "book",
+          "s": 700,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_exact",
+          "op": "book",
+          "s": 600,
+          "e": 615,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "op": "book",
+          "s": 600,
+          "e": 614,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "cancel",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        }
+      ],
+      "coverage": {
+        "RoomBooking::R1_Duration": 4,
+        "RoomBooking::R2_NoOverlap": 2,
+        "RoomBooking::R3_FieldOrder": 2,
+        "RoomBooking::R4_Release": 1,
+        "RoomBooking::R5_Granularity": 2
+      },
+      "undecided": [],
+      "n_failed": 1
+    }
+  },
+  "V2": {
+    "case": "V2",
+    "T_weak": {
+      "failed_tests": [
+        "test_book_room_adjacent_bookings_are_accepted"
+      ],
+      "n_failed": 1,
+      "raw_tail": [
+        "=========================== short test summary info ===========================",
+        "FAILED test_impl.py::test_book_room_adjacent_bookings_are_accepted - ValueErr...",
+        "1 failed, 15 passed in 0.18s"
+      ]
+    },
+    "T_strong": {
+      "failed_tests": [
+        "test_r2_adjacent_bookings_allowed"
+      ],
+      "n_failed": 1,
+      "raw_tail": [
+        "=========================== short test summary info ===========================",
+        "FAILED test_impl.py::test_r2_adjacent_bookings_allowed - ValueError: slot ove...",
+        "1 failed, 11 passed in 0.16s"
+      ]
+    },
+    "O": {
+      "failures": [
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "element": "RoomBooking::R2_NoOverlap",
+          "kind": "决策不一致（误拒）",
+          "detail": "book(600,660) 期望True 实际False"
+        }
+      ],
+      "log": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "op": "book",
+          "s": 480,
+          "e": 540,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_below_open",
+          "op": "book",
+          "s": 479,
+          "e": 539,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_at_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1080,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_above_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1081,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 600,
+          "e": 660,
+          "expected": true,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 570,
+          "e": 630,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_zero",
+          "op": "book",
+          "s": 600,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_inverted",
+          "op": "book",
+          "s": 700,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_exact",
+          "op": "book",
+          "s": 600,
+          "e": 615,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "op": "book",
+          "s": 600,
+          "e": 614,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "cancel",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        }
+      ],
+      "coverage": {
+        "RoomBooking::R1_Duration": 4,
+        "RoomBooking::R2_NoOverlap": 2,
+        "RoomBooking::R3_FieldOrder": 2,
+        "RoomBooking::R4_Release": 1,
+        "RoomBooking::R5_Granularity": 2
+      },
+      "undecided": [],
+      "n_failed": 1
+    }
+  },
+  "V3": {
+    "case": "V3",
+    "T_weak": {
+      "failed_tests": [],
+      "n_failed": 0,
+      "raw_tail": [
+        "................                                                         [100%]",
+        "16 passed in 0.07s"
+      ]
+    },
+    "T_strong": {
+      "failed_tests": [
+        "test_r5_14_minutes_rejected"
+      ],
+      "n_failed": 1,
+      "raw_tail": [
+        "=========================== short test summary info ===========================",
+        "FAILED test_impl.py::test_r5_14_minutes_rejected - Failed: DID NOT RAISE Valu...",
+        "1 failed, 11 passed in 0.17s"
+      ]
+    },
+    "O": {
+      "failures": [
+        {
+          "scenario": "R5_Granularity_below",
+          "element": "RoomBooking::R5_Granularity",
+          "kind": "决策不一致（误收）",
+          "detail": "book(600,614) 期望False 实际True"
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "element": "RoomBooking::R5_Granularity",
+          "kind": "状态不变量被破坏",
+          "detail": "slot 600..614"
+        }
+      ],
+      "log": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "op": "book",
+          "s": 480,
+          "e": 540,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_below_open",
+          "op": "book",
+          "s": 479,
+          "e": 539,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_at_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1080,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_above_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1081,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 600,
+          "e": 660,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 570,
+          "e": 630,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_zero",
+          "op": "book",
+          "s": 600,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_inverted",
+          "op": "book",
+          "s": 700,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_exact",
+          "op": "book",
+          "s": 600,
+          "e": 615,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "op": "book",
+          "s": 600,
+          "e": 614,
+          "expected": false,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "cancel",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        }
+      ],
+      "coverage": {
+        "RoomBooking::R1_Duration": 4,
+        "RoomBooking::R2_NoOverlap": 2,
+        "RoomBooking::R3_FieldOrder": 2,
+        "RoomBooking::R4_Release": 1,
+        "RoomBooking::R5_Granularity": 2
+      },
+      "undecided": [],
+      "n_failed": 2
+    }
+  },
+  "V4": {
+    "case": "V4",
+    "T_weak": {
+      "failed_tests": [
+        "test_cancel_existing_booking_returns_true_and_removes_it",
+        "test_cancel_frees_slot_for_rebooking",
+        "test_cancel_twice_second_returns_false"
+      ],
+      "n_failed": 3,
+      "raw_tail": [
+        "FAILED test_impl.py::test_cancel_twice_second_returns_false - AssertionError:...",
+        "FAILED test_impl.py::test_cancel_frees_slot_for_rebooking - ValueError: slot ...",
+        "3 failed, 13 passed in 0.20s"
+      ]
+    },
+    "T_strong": {
+      "failed_tests": [
+        "test_r4_cancel_then_rebook_succeeds"
+      ],
+      "n_failed": 1,
+      "raw_tail": [
+        "=========================== short test summary info ===========================",
+        "FAILED test_impl.py::test_r4_cancel_then_rebook_succeeds - AssertionError: as...",
+        "1 failed, 11 passed in 0.16s"
+      ]
+    },
+    "O": {
+      "failures": [
+        {
+          "scenario": "R4_release_rebook",
+          "element": "RoomBooking::R4_Release",
+          "kind": "状态不变量被破坏",
+          "detail": "取消后时段仍被占用"
+        }
+      ],
+      "log": [
+        {
+          "scenario": "R1_Duration_at_open",
+          "op": "book",
+          "s": 480,
+          "e": 540,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_below_open",
+          "op": "book",
+          "s": 479,
+          "e": 539,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_at_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1080,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R1_Duration_above_close",
+          "op": "book",
+          "s": 1020,
+          "e": 1081,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": false,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_touch",
+          "op": "book",
+          "s": 600,
+          "e": 660,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R2_NoOverlap_overlap",
+          "op": "book",
+          "s": 570,
+          "e": 630,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_zero",
+          "op": "book",
+          "s": 600,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R3_FieldOrder_inverted",
+          "op": "book",
+          "s": 700,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": false,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_exact",
+          "op": "book",
+          "s": 600,
+          "e": 615,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R5_Granularity_below",
+          "op": "book",
+          "s": 600,
+          "e": 614,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": false,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": true,
+          "observed": true,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": true
+          }
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "cancel",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "scenario": "R4_release_rebook",
+          "op": "book",
+          "s": 540,
+          "e": 600,
+          "expected": false,
+          "observed": false,
+          "checks": {
+            "RoomBooking::R3_FieldOrder": true,
+            "RoomBooking::R5_Granularity": true,
+            "RoomBooking::R1_Duration": true,
+            "RoomBooking::R2_NoOverlap": false
+          }
+        }
+      ],
+      "coverage": {
+        "RoomBooking::R1_Duration": 4,
+        "RoomBooking::R2_NoOverlap": 2,
+        "RoomBooking::R3_FieldOrder": 2,
+        "RoomBooking::R4_Release": 1,
+        "RoomBooking::R5_Granularity": 2
+      },
+      "undecided": [],
+      "n_failed": 1
+    }
+  }
+}

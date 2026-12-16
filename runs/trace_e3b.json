@@ -1,0 +1,13 @@
+{
+  "regen_ms": 141.39556884765625,
+  "affected_oracles": 1,
+  "affected_artifacts": 1,
+  "scenarios": 11,
+  "pass_before": 10,
+  "pass_after": 11,
+  "failed_elements": [
+    "RoomBooking::R5_Granularity"
+  ],
+  "element_acc": "4/4",
+  "artifact_acc": "4/4"
+}

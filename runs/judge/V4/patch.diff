@@ -1,0 +1,9 @@
+--- golden/impl.py
++++ V4/impl.py
+@@ -43,5 +43,5 @@
+ def cancel(booking_id: str) -> bool:
+     if booking_id in _bookings:
+-        del _bookings[booking_id]
++        _bookings[booking_id]["cancelled"] = True   # 缺陷：未释放时段
+         return True
+     return False

@@ -1,0 +1,228 @@
+{
+  "package": "RoomBooking",
+  "constraints": {
+    "WithinOpenHours": {
+      "params": [
+        {
+          "name": "room",
+          "type": "Room"
+        },
+        {
+          "name": "s",
+          "type": "Slot"
+        }
+      ],
+      "expr_sysml": "room.openMin <= s.startMin and s.endMin <= room.closeMin",
+      "expr_python": "room.openMin <= s.startMin and s.endMin <= room.closeMin",
+      "operators": [
+        "<=",
+        "and"
+      ]
+    },
+    "NoOverlapWithin": {
+      "params": [
+        {
+          "name": "room",
+          "type": "Room"
+        },
+        {
+          "name": "booked",
+          "type": "Booking[0..*]"
+        }
+      ],
+      "expr_sysml": "booked->forAll { in b1 : Booking; booked->forAll { in b2 : Booking; (b1 == b2) or (b1.room.id != room.id) or (b1.slot.endMin <= b2.slot.startMin) or (b2.slot.endMin <= b1.slot.startMin) } }",
+      "expr_python": "all(all((b1 == b2) or (b1.room.id != room.id) or (b1.slot.endMin <= b2.slot.startMin) or (b2.slot.endMin <= b1.slot.startMin) for b2 in booked) for b1 in booked)",
+      "operators": [
+        "<=",
+        "!=",
+        "==",
+        "or",
+        "forAll"
+      ]
+    },
+    "NonEmptySlot": {
+      "params": [
+        {
+          "name": "s",
+          "type": "Slot"
+        }
+      ],
+      "expr_sysml": "s.startMin < s.endMin",
+      "expr_python": "s.startMin < s.endMin",
+      "operators": [
+        "<"
+      ]
+    },
+    "SlotReleased": {
+      "params": [
+        {
+          "name": "s",
+          "type": "Slot"
+        },
+        {
+          "name": "room",
+          "type": "Room"
+        },
+        {
+          "name": "remain",
+          "type": "Booking[0..*]"
+        }
+      ],
+      "expr_sysml": "remain->forAll { in b : Booking; (b.room.id != room.id) or (b.slot.endMin <= s.startMin) or (s.endMin <= b.slot.startMin) }",
+      "expr_python": "all((b.room.id != room.id) or (b.slot.endMin <= s.startMin) or (s.endMin <= b.slot.startMin) for b in remain)",
+      "operators": [
+        "<=",
+        "!=",
+        "or",
+        "forAll"
+      ]
+    },
+    "MinGranularity": {
+      "params": [
+        {
+          "name": "s",
+          "type": "Slot"
+        }
+      ],
+      "expr_sysml": "s.endMin - s.startMin >= 15",
+      "expr_python": "s.endMin - s.startMin >= 15",
+      "operators": [
+        ">="
+      ]
+    }
+  },
+  "requirements": {
+    "R1_Duration": {
+      "constraint": "WithinOpenHours",
+      "args": [
+        "r",
+        "s"
+      ],
+      "model_element": "RoomBooking::R1_Duration"
+    },
+    "R2_NoOverlap": {
+      "constraint": "NoOverlapWithin",
+      "args": [
+        "r",
+        "booked"
+      ],
+      "model_element": "RoomBooking::R2_NoOverlap"
+    },
+    "R3_FieldOrder": {
+      "constraint": "NonEmptySlot",
+      "args": [
+        "s"
+      ],
+      "model_element": "RoomBooking::R3_FieldOrder"
+    },
+    "R4_Release": {
+      "constraint": "SlotReleased",
+      "args": [
+        "s",
+        "r",
+        "remain"
+      ],
+      "model_element": "RoomBooking::R4_Release"
+    },
+    "R5_Granularity": {
+      "constraint": "MinGranularity",
+      "args": [
+        "s"
+      ],
+      "model_element": "RoomBooking::R5_Granularity"
+    }
+  },
+  "types": {
+    "Slot": {
+      "kind": "item",
+      "fields": [
+        {
+          "name": "startMin",
+          "type": "Minute"
+        },
+        {
+          "name": "endMin",
+          "type": "Minute"
+        }
+      ]
+    },
+    "Room": {
+      "kind": "item",
+      "fields": [
+        {
+          "name": "id",
+          "type": "RoomId"
+        },
+        {
+          "name": "openMin",
+          "type": "Minute"
+        },
+        {
+          "name": "closeMin",
+          "type": "Minute"
+        }
+      ]
+    },
+    "Booking": {
+      "kind": "item",
+      "fields": [
+        {
+          "name": "room",
+          "type": "Room"
+        },
+        {
+          "name": "slot",
+          "type": "Slot"
+        },
+        {
+          "name": "id",
+          "type": "BookingId"
+        }
+      ]
+    },
+    "BookingRequest": {
+      "kind": "item",
+      "fields": [
+        {
+          "name": "room",
+          "type": "Room"
+        },
+        {
+          "name": "slot",
+          "type": "Slot"
+        },
+        {
+          "name": "kind",
+          "type": "Kind"
+        }
+      ]
+    }
+  },
+  "relations": [
+    {
+      "kind": "satisfy",
+      "from": "RoomBooking::BookingServiceImpl",
+      "to": "RoomBooking::R1_Duration"
+    },
+    {
+      "kind": "satisfy",
+      "from": "RoomBooking::BookingServiceImpl",
+      "to": "RoomBooking::R2_NoOverlap"
+    },
+    {
+      "kind": "satisfy",
+      "from": "RoomBooking::BookingServiceImpl",
+      "to": "RoomBooking::R3_FieldOrder"
+    },
+    {
+      "kind": "satisfy",
+      "from": "RoomBooking::BookingServiceImpl",
+      "to": "RoomBooking::R4_Release"
+    },
+    {
+      "kind": "satisfy",
+      "from": "RoomBooking::BookingServiceImpl",
+      "to": "RoomBooking::R5_Granularity"
+    }
+  ]
+}

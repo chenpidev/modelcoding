@@ -1,0 +1,11 @@
+{
+  "oracles_before": 5,
+  "oracles_after": 6,
+  "regen_ms": 158.60342979431152,
+  "scenarios": 13,
+  "failures": 1,
+  "failed_elements": [
+    "RoomBooking::R6_MaxDuration"
+  ],
+  "note": "无缺陷工件未实现 R6，故 R6 场景失败属预期"
+}

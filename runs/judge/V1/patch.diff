@@ -1,0 +1,9 @@
+--- golden/impl.py
++++ V1/impl.py
+@@ -24,5 +24,5 @@
+         raise ValueError("booking must be at least 15 minutes")
+     room = ROOMS[room_id]
+-    if start_min < room["openMin"] or end_min > room["closeMin"]:
++    if start_min <= room["openMin"] or end_min > room["closeMin"]:
+         raise ValueError("slot must be within room open hours")
+     for b in _bookings.values():

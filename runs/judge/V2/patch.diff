@@ -1,0 +1,9 @@
+--- golden/impl.py
++++ V2/impl.py
+@@ -29,5 +29,5 @@
+         if b["room"] != room_id:
+             continue
+-        if start_min < b["endMin"] and b["startMin"] < end_min:
++        if start_min <= b["endMin"] and b["startMin"] <= end_min:
+             raise ValueError("slot overlaps existing booking")
+     bid = _new_id()

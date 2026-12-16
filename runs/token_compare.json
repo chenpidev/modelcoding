@@ -1,0 +1,10 @@
+{
+  "targeted_tokens": 624,
+  "full_regen_tokens": [
+    1122,
+    1356,
+    1346
+  ],
+  "full_regen_mean": 1274.6666666666667,
+  "ratio": 0.48953974895397484
+}

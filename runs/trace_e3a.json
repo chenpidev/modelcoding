@@ -1,0 +1,54 @@
+[
+  {
+    "defect": "V1",
+    "gt_element": "RoomBooking::R1_Duration",
+    "gt_artifact": "book_room",
+    "reported": [
+      "RoomBooking::R1_Duration"
+    ],
+    "element_hit": true,
+    "artifact_map": [
+      "book_room"
+    ],
+    "artifact_hit": true
+  },
+  {
+    "defect": "V2",
+    "gt_element": "RoomBooking::R2_NoOverlap",
+    "gt_artifact": "book_room",
+    "reported": [
+      "RoomBooking::R2_NoOverlap"
+    ],
+    "element_hit": true,
+    "artifact_map": [
+      "book_room"
+    ],
+    "artifact_hit": true
+  },
+  {
+    "defect": "V3",
+    "gt_element": "RoomBooking::R5_Granularity",
+    "gt_artifact": "book_room",
+    "reported": [
+      "RoomBooking::R5_Granularity"
+    ],
+    "element_hit": true,
+    "artifact_map": [
+      "book_room"
+    ],
+    "artifact_hit": true
+  },
+  {
+    "defect": "V4",
+    "gt_element": "RoomBooking::R4_Release",
+    "gt_artifact": "cancel",
+    "reported": [
+      "RoomBooking::R4_Release"
+    ],
+    "element_hit": true,
+    "artifact_map": [
+      "cancel"
+    ],
+    "artifact_hit": true
+  }
+]
