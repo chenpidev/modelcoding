@@ -11,7 +11,7 @@ import io, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
-MODEL = os.path.join(ROOT, "models", "RoomBooking.sysml")
+MODEL = os.path.join(ROOT, "model", "RoomBooking.sysml")
 
 
 # ---------------------------------------------------------------- 词法工具
@@ -148,8 +148,8 @@ def main():
             ir["relations"].append({"kind": "satisfy",
                                     "from": f"RoomBooking::{owner}",
                                     "to": f"RoomBooking::{s.group(1)}"})
-    os.makedirs(os.path.join(ROOT, "ir"), exist_ok=True)
-    irpath = os.path.join(ROOT, "ir", "room_booking.ir.json")
+    os.makedirs(os.path.join(ROOT, "out", "ir"), exist_ok=True)
+    irpath = os.path.join(ROOT, "out", "ir", "room_booking.ir.json")
     with open(irpath, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ir, f, ensure_ascii=False, indent=2)
     print("IR ->", irpath)
@@ -157,7 +157,7 @@ def main():
     # 生成判据
     lines = [
         "# -*- coding: utf-8 -*-",
-        '"""由 models/RoomBooking.sysml 机械生成的判据。请勿手改。"""',
+        '"""由 model/RoomBooking.sysml 机械生成的判据。请勿手改。"""',
         "",
         "class M(dict):",
         '    """允许 a.b 读取字典键，使模型表达式可逐字落到 Python。"""',
@@ -190,7 +190,7 @@ def main():
             f"ORACLES[{meta['model_element']!r}] = {fn}",
             "",
         ]
-    orpath = os.path.join(ROOT, "oracles", "room_booking.py")
+    orpath = os.path.join(ROOT, "out", "oracles", "room_booking.py")
     os.makedirs(os.path.dirname(orpath), exist_ok=True)
     with open(orpath, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))

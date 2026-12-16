@@ -1,9 +1,9 @@
 ﻿# ============================================================
 # 用官方 SysML v2 Pilot 校验模型（语法 + 语义）
-# 用法： .\validate-model.ps1 models\RoomBooking.sysml
+# 用法： .\validate-model.ps1 model\RoomBooking.sysml
 # 依赖： C:\sysmlcheck 里的 kernel（见 03_环境与工具.md）
 # ============================================================
-param([string]$Model = "models\RoomBooking.sysml")
+param([string]$Model = "model\RoomBooking.sysml")
 $ErrorActionPreference = "Continue"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Tools = Join-Path $Here "tools"

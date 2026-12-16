@@ -9,8 +9,8 @@ import io, json, os, re, shutil, subprocess, sys, tempfile, importlib.util
 
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-JUDGE = os.path.join(ROOT, "runs", "judge")
-sys.path.insert(0, os.path.join(ROOT, "oracles"))
+JUDGE = os.path.join(ROOT, "out", "judge")
+sys.path.insert(0, os.path.join(ROOT, "out", "oracles"))
 from room_booking import (M, ORACLES, oracle_R1_Duration, oracle_R2_NoOverlap,
                           oracle_R3_FieldOrder, oracle_R4_Release, oracle_R5_Granularity)
 
@@ -156,7 +156,7 @@ def run_oracles(impl_path, scenarios):
 
 # ---------------------------------------------------------------- 主流程
 def main():
-    scenarios = json.load(open(os.path.join(ROOT, "scenarios", "room_booking.json"), encoding="utf-8"))
+    scenarios = json.load(open(os.path.join(ROOT, "out", "scenarios", "room_booking.json"), encoding="utf-8"))
     tests = {"T_weak": os.path.join(JUDGE, "T_weak", "test_impl.py"),
              "T_strong": os.path.join(JUDGE, "T_strong", "test_impl.py")}
     out = {}

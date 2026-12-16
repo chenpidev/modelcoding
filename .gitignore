@@ -6,3 +6,7 @@ __pycache__/
 
 third_party/GitNexus/
 .gitnexus/
+
+# 运行时临时产物
+out/judge/GOLDEN/impl_fixed30.py
+out/scenarios/room_booking_extra.json

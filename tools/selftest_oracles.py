@@ -4,7 +4,7 @@ import io, os, sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "oracles")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "out", "oracles")))
 
 from room_booking import (M, oracle_R1_Duration, oracle_R2_NoOverlap,
                           oracle_R3_FieldOrder, oracle_R4_Release, ORACLES)

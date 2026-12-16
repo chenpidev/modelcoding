@@ -8,7 +8,7 @@ import io, json, os, re, sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-IR = os.path.join(ROOT, "ir", "room_booking.ir.json")
+IR = os.path.join(ROOT, "out", "ir", "room_booking.ir.json")
 
 # Room 的开放窗口（与模型 Room.openMin/closeMin 一致）
 ROOM = {"id": "R1", "openMin": 480, "closeMin": 1080}
@@ -66,7 +66,7 @@ def main():
              {"op": "cancel", "id": "@last"},
              {"op": "book", "room": "R1", "s": 540, "e": 600}], "取消后同段可重订")
 
-    out = os.path.join(ROOT, "scenarios")
+    out = os.path.join(ROOT, "out", "scenarios")
     os.makedirs(out, exist_ok=True)
     p = os.path.join(out, "room_booking.json")
     json.dump(scen, open(p, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=2)

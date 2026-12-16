@@ -4,10 +4,10 @@
 数据来源（全部来自本仓库已有产物，不新增判断）：
   ir/room_booking.ir.json      需求 → 约束（constraint）
   trace_registry.json          需求元素 → 判据 / 工件 / 场景
-  runs/judge/GOLDEN/impl.py    MANIFEST（工件函数 → 约束元素）
+  out/judge/GOLDEN/impl.py    MANIFEST（工件函数 → 约束元素）
   scenarios/room_booking.json  场景 → 目标模型元素
 
-输出：runs/trace_graph.json
+输出：out/trace_graph.json
 """
 import importlib.util
 import io
@@ -26,7 +26,7 @@ def load_json(rel):
 
 
 def load_manifest():
-    p = os.path.join(ROOT, "runs", "judge", "GOLDEN", "impl.py")
+    p = os.path.join(ROOT, "out", "judge", "GOLDEN", "impl.py")
     spec = importlib.util.spec_from_file_location("golden_impl", p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -34,9 +34,9 @@ def load_manifest():
 
 
 def main():
-    ir = load_json(os.path.join("ir", "room_booking.ir.json"))
-    reg = load_json("trace_registry.json")
-    scen = load_json(os.path.join("scenarios", "room_booking.json"))
+    ir = load_json(os.path.join("out", "ir", "room_booking.ir.json"))
+    reg = load_json(os.path.join("out", "trace_registry.json"))
+    scen = load_json(os.path.join("out", "scenarios", "room_booking.json"))
     manifest = load_manifest()
 
     nodes, edges, seen = [], [], set()
@@ -87,7 +87,7 @@ def main():
             edge("artifact:" + fn, "con:" + e.split("::")[-1], "implements")
 
     out = {"nodes": nodes, "edges": edges}
-    path = os.path.join(ROOT, "runs", "trace_graph.json")
+    path = os.path.join(ROOT, "out", "trace_graph.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 

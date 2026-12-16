@@ -2,7 +2,7 @@
 # modelcoding 环境安装 / 自检（换机或首次使用时跑一次）
 # 用法： .\setup.ps1
 # 说明： 自动建 .venv 并装 requirements.txt；只做检查，不改其他文件。
-#        SysML v2 Pilot 运行时（C:\sysmlcheck）需按 docs/experiment/03_环境与工具.md 准备。
+#        SysML v2 Pilot 运行时（C:\sysmlcheck）需按 docs/experiment.md §四 准备。
 # ============================================================
 $ErrorActionPreference = "Continue"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -44,7 +44,7 @@ $Runtime = "C:\sysmlcheck"
 if (Test-Path (Join-Path $Runtime "kernel\sysml\jupyter-sysml-kernel-0.63.1-all.jar")) {
     Write-Host "  kernel 就绪"
 } else {
-    Write-Host "  缺失。按 docs/experiment/03_环境与工具.md 第 2 节准备 $Runtime\kernel" -ForegroundColor Yellow
+    Write-Host "  缺失。按 docs/experiment.md §四 §四 准备 $Runtime\kernel" -ForegroundColor Yellow
 }
 
 Write-Host "=== 4. 可选：代码图谱（GitNexus） ===" -ForegroundColor Cyan
@@ -58,4 +58,4 @@ if ($node) {
 
 Write-Host ""
 Write-Host "下一步： .\.venv\Scripts\python.exe tools\run_pipeline.py" -ForegroundColor Green
-Write-Host "校验模型： .\validate-model.ps1 models\RoomBooking.sysml" -ForegroundColor Green
+Write-Host "校验模型： .\validate-model.ps1 model\RoomBooking.sysml" -ForegroundColor Green
