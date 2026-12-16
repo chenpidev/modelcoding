@@ -203,14 +203,17 @@ R5_Granularity┘
 
 （顺方向：需求→约束→判据→工件函数→被调用函数；例：`R5_Granularity → MinGranularity → oracle_R5_Granularity → book_room`。）
 
-`out/trace_graph.json` 目前只到"工件（函数）"为止的模型侧四类节点和边：
-`requirement → constraint → oracle → artifact`、`constraint` 的 `implements`（来自 MANIFEST）、`scenario`。
-**代码符号/调用边还没并入**——这是下一步。
+**2026-12-16 晚更新**：代码层已并入 `out/trace_graph.json`（29 节点 / 37 边）——
+`oracle` / `artifact` 带 `file`、`line`；新增 `function` 节点 `_new_id` 与 `calls` 边（`book_room → _new_id`）；
+另产出会议室版四层图 `docs/assets/traceability-chain-meeting-room.*` 与可交互图 `viewer/index.html`。
+代码层用 Python `ast` 直接取（本仓库规模小，运行期不必依赖 GitNexus）。
+
+**一个 GitNexus 的坑**：它的默认忽略列表包含 `out/`（当作构建输出），索引本仓库时 `out/oracles`、`out/judge` 会被跳过；
+仓库里加了 `.gitnexusignore`（`!out/`）取消忽略——之后索引到 45 文件 / 354 节点 / 643 边（含 `out/oracles/room_booking.py`、`out/judge/GOLDEN/impl.py`）。
 
 ### 5. 下一步（建议）
 
-1. **并代码层**：把 `GOLDEN/impl.py` 的函数节点（file+line）和 `book_room → _new_id` 这条边并进 `trace_graph.json`
-   （用 GitNexus 的 `cypher` 取，落盘为快照，避免运行期依赖）。
+1. ✅ **并代码层**：已完成（见上）。
 2. **做"定位/影响"对照**：以 V1–V4 四个缺陷为输入，比"登记表（元素→工件）"与"加代码图（→符号/调用者）"两种口径的定位结果。
-3. **可视化**：先出一张会议室版四层追溯图（与已有 AstroScheduler 图同款），再决定是否走 B（fork UI）。
-4. **待定**：论文/演示要的是静态图还是可点工具？这决定走 A 还是 B。
+3. ✅ **可视化**：静态四层图 `docs/assets/traceability-chain-meeting-room.png`；交互版 `viewer/index.html`（已能看模型—判据—工件—场景 + 调用边）。
+4. **待定**：论文/演示要的是静态图还是可点工具？这决定是否还要走 B（fork GitNexus UI）。

@@ -92,43 +92,57 @@
       "id": "oracle:oracle_R1_Duration",
       "type": "oracle",
       "name": "oracle_R1_Duration",
-      "element": "RoomBooking::R1_Duration"
+      "element": "RoomBooking::R1_Duration",
+      "file": "out/oracles/room_booking.py",
+      "line": 18
     },
     {
       "id": "artifact:book_room",
       "type": "artifact",
       "name": "book_room",
-      "path": "impl.py"
+      "path": "impl.py",
+      "file": "out/judge/GOLDEN/impl.py",
+      "line": 16
     },
     {
       "id": "oracle:oracle_R2_NoOverlap",
       "type": "oracle",
       "name": "oracle_R2_NoOverlap",
-      "element": "RoomBooking::R2_NoOverlap"
+      "element": "RoomBooking::R2_NoOverlap",
+      "file": "out/oracles/room_booking.py",
+      "line": 27
     },
     {
       "id": "oracle:oracle_R3_FieldOrder",
       "type": "oracle",
       "name": "oracle_R3_FieldOrder",
-      "element": "RoomBooking::R3_FieldOrder"
+      "element": "RoomBooking::R3_FieldOrder",
+      "file": "out/oracles/room_booking.py",
+      "line": 36
     },
     {
       "id": "oracle:oracle_R4_Release",
       "type": "oracle",
       "name": "oracle_R4_Release",
-      "element": "RoomBooking::R4_Release"
+      "element": "RoomBooking::R4_Release",
+      "file": "out/oracles/room_booking.py",
+      "line": 45
     },
     {
       "id": "artifact:cancel",
       "type": "artifact",
       "name": "cancel",
-      "path": "impl.py"
+      "path": "impl.py",
+      "file": "out/judge/GOLDEN/impl.py",
+      "line": 43
     },
     {
       "id": "oracle:oracle_R5_Granularity",
       "type": "oracle",
       "name": "oracle_R5_Granularity",
-      "element": "RoomBooking::R5_Granularity"
+      "element": "RoomBooking::R5_Granularity",
+      "file": "out/oracles/room_booking.py",
+      "line": 54
     },
     {
       "id": "scen:R1_Duration_at_open",
@@ -197,10 +211,11 @@
       "derived_from": "取消后同段可重订"
     },
     {
-      "id": "artifact:list_bookings",
-      "type": "artifact",
-      "name": "list_bookings",
-      "path": "impl.py"
+      "id": "fn:_new_id",
+      "type": "function",
+      "name": "_new_id",
+      "file": "out/judge/GOLDEN/impl.py",
+      "line": 9
     }
   ],
   "edges": [
@@ -361,16 +376,6 @@
     },
     {
       "source": "artifact:book_room",
-      "target": "con:Minute",
-      "type": "implements"
-    },
-    {
-      "source": "artifact:book_room",
-      "target": "con:Slot",
-      "type": "implements"
-    },
-    {
-      "source": "artifact:book_room",
       "target": "con:WithinOpenHours",
       "type": "implements"
     },
@@ -395,9 +400,10 @@
       "type": "implements"
     },
     {
-      "source": "artifact:list_bookings",
-      "target": "con:Slot",
-      "type": "implements"
+      "source": "artifact:book_room",
+      "target": "fn:_new_id",
+      "type": "calls",
+      "line": 33
     }
   ]
 }

@@ -42,8 +42,19 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
    ├─→ out/trace_registry.json          追踪登记表（元素 → 判据 → 工件 → 场景）
    └─→ out/trace_e3*.json               归因与增量变更
    │ trace_graph_export.py
-   └─→ out/trace_graph.json             统一追溯图（模型—判据—工件—场景）
+   └─→ out/trace_graph.json             统一追溯图（模型—判据—工件—函数）
 ```
+
+追溯图里既有**模型 / 判据侧**（需求 → 约束 → 判据 → 工件、场景），也有**代码侧**（工件函数的 `file`/`line`、`book_room → _new_id` 的调用边）。
+
+## 看图
+
+- **静态四层追溯链**：[docs/assets/traceability-chain-meeting-room.png](docs/assets/traceability-chain-meeting-room.png)
+  （drawio 源文件同目录；另有一张 AstroScheduler 版 `traceability-chain.png`）
+- **可交互追溯图**：浏览器直接打开 `viewer/index.html`（离线可用，无需起服务）——
+  可按类型筛选、点节点看 `file`/`line` 与邻居、`calls` 调用边为虚线；截图见 [docs/assets/viewer-screenshot.png](docs/assets/viewer-screenshot.png)。
+- 数据：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数、11 场景）。
+  由 `tools/trace_graph_export.py` 生成，同时写出 `viewer/graph-data.js`。
 
 ## 当前状态（2026-12-16）
 
@@ -70,7 +81,8 @@ E3 元素级 4/4、工件级 4/4；E3b 判据 5→6、场景 11→13。
 | `model/` | `RoomBooking.sysml`——唯一事实源（5 需求 / 5 约束） |
 | `tools/` | 判据编译、场景派生、判定、归因、变更、追溯图导出、Pilot 校验（`validate-model.ps1`） |
 | `out/` | **全部产物**：`ir/`、`oracles/`、`scenarios/`、`judge/`、`trace_registry.json`、`trace_e3*.json`、`trace_graph.json` |
-| `docs/` | `experiment.md`（实验记录）、`research.md`（代码图谱研究）、`assets/`（四层追溯链图） |
+| `docs/` | `experiment.md`（实验记录）、`research.md`（代码图谱研究）、`assets/`（追溯链图 + viewer 截图） |
+| `viewer/` | 可交互追溯图 `index.html`（含 `graph-data.js`、本地 `vendor/vis-network.min.js`） |
 | `third_party/` | GitNexus 源码快照（**本地，不入库**，见 `third_party/README.md`） |
 
 根目录：`README.md`、`instructions.md`、`AGENTS.md`、`requirements.txt`、`setup.ps1`、`validate-model.ps1`。

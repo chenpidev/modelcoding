@@ -1,7 +1,7 @@
 {
   "oracles_before": 5,
   "oracles_after": 6,
-  "regen_ms": 184.72528457641602,
+  "regen_ms": 334.89251136779785,
   "scenarios": 13,
   "failures": 1,
   "failed_elements": [

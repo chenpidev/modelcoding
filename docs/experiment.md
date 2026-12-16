@@ -505,7 +505,7 @@ C:\sysmlcheck\
 | `run_e3.py` | E3a 归因 + E3b① 变更（改阈值） |
 | `run_e3_new.py` | E3b② 变更（新增 R6），跑完还原模型 |
 | `selftest_oracles.py` | 判据自检（16 例） |
-| `trace_graph_export.py` | ir / 登记表 / 场景 / GOLDEN MANIFEST → 统一追溯图 `out\trace_graph.json` |
+| `trace_graph_export.py` | ir / 登记表 / 场景 / GOLDEN MANIFEST + 代码调用 → 统一追溯图 `out\trace_graph.json`（并写 `viewer/graph-data.js`） |
 | `run_pipeline.py` | 一键跑全部确定性步骤 |
 | `ValidateSysML.java/.class` | 校验器（复制到 `C:\sysmlcheck`） |
 | `_tooling\` | `log4j.properties`（kernel 与标准库不放这里，见 `C:\sysmlcheck`） |
@@ -617,4 +617,5 @@ C:\sysmlcheck\
 - 结果：5 需求 / 5 约束 / 5 判据 / 11 场景；E2 检出 3/4、4/4、4/4（误报 0、无法判定 0）；
   E3 归因 元素级 4/4、工件级 4/4；E3b① 回归 10/11 → 11/11；E3b② 判据 5→6、场景 11→13
 - 与 SEAI 记录相比只有重导耗时不同（约 100–200 ms，随机器浮动），其余数值一致。
+- 图：静态四层 `docs/assets/traceability-chain-meeting-room.*`；可交互 `viewer/index.html`（数据 `out/trace_graph.json`：29 节点 / 37 边）。
 - 原实验记录中未随本仓库保留的：E1 `gen_impl.py`（6 次生成）、`gen_contract*.py`、`gen_tests.py`、`run_natural.py` 的生成物与原始记录。

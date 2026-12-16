@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Electron">
+  <diagram id="meeting-room-trace" name="MeetingRoomTrace">
+    <mxGraphModel dx="1100" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 列标题 -->
+        <mxCell id="h1" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2B5B84;strokeColor=#1D3F5E;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;fontStyle=1;fontFamily=Times New Roman, SimSun;" value="① 系统需求&lt;br&gt;&lt;font style=&quot;font-size:9px;font-weight:normal;&quot;&gt;RoomBooking 需求&lt;/font&gt;" vertex="1">
+          <mxGeometry x="20" y="10" width="160" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2B5B84;strokeColor=#1D3F5E;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;fontStyle=1;fontFamily=Times New Roman, SimSun;" value="② 约束（模型元素）&lt;br&gt;&lt;font style=&quot;font-size:9px;font-weight:normal;&quot;&gt;constraint def&lt;/font&gt;" vertex="1">
+          <mxGeometry x="214" y="10" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2B5B84;strokeColor=#1D3F5E;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;fontStyle=1;fontFamily=Times New Roman, SimSun;" value="③ 独立判据&lt;br&gt;&lt;font style=&quot;font-size:9px;font-weight:normal;&quot;&gt;oracle_R*（确定性编译）&lt;/font&gt;" vertex="1">
+          <mxGeometry x="428" y="10" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h4" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2B5B84;strokeColor=#1D3F5E;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;fontStyle=1;fontFamily=Times New Roman, SimSun;" value="④ 工件&lt;br&gt;&lt;font style=&quot;font-size:9px;font-weight:normal;&quot;&gt;函数（GOLDEN/impl.py）&lt;/font&gt;" vertex="1">
+          <mxGeometry x="650" y="10" width="150" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h5" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#2B5B84;strokeColor=#1D3F5E;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;fontStyle=1;fontFamily=Times New Roman, SimSun;" value="⑤ 代码调用&lt;br&gt;&lt;font style=&quot;font-size:9px;font-weight:normal;&quot;&gt;Python ast 静态分析&lt;/font&gt;" vertex="1">
+          <mxGeometry x="846" y="10" width="170" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- 列底框 -->
+        <mxCell id="bg1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#C3CEDB;dashed=1;dashPattern=4 4;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry x="20" y="44" width="160" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#C3CEDB;dashed=1;dashPattern=4 4;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry x="214" y="44" width="180" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="bg3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#C3CEDB;dashed=1;dashPattern=4 4;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry x="428" y="44" width="180" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="bg4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#C3CEDB;dashed=1;dashPattern=4 4;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry x="650" y="44" width="150" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="bg5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#C3CEDB;dashed=1;dashPattern=4 4;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry x="846" y="44" width="170" height="286" as="geometry" />
+        </mxCell>
+
+        <!-- 行：需求 / 约束 / 判据 -->
+        <mxCell id="r1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#2B5B84;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="R1_Duration&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;预约须在开放时段内&lt;/font&gt;" vertex="1">
+          <mxGeometry x="28" y="60" width="144" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#2B5B84;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="R2_NoOverlap&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;同房间预约不得重叠&lt;/font&gt;" vertex="1">
+          <mxGeometry x="28" y="118" width="144" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#2B5B84;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="R3_FieldOrder&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;startMin 须早于 endMin&lt;/font&gt;" vertex="1">
+          <mxGeometry x="28" y="176" width="144" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#2B5B84;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="R4_Release&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;取消后须释放时段&lt;/font&gt;" vertex="1">
+          <mxGeometry x="28" y="234" width="144" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EAF2FA;strokeColor=#2B5B84;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="R5_Granularity&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;单次预约不短于 15 分钟&lt;/font&gt;" vertex="1">
+          <mxGeometry x="28" y="292" width="144" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#C08A2E;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="WithinOpenHours" vertex="1">
+          <mxGeometry x="222" y="60" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#C08A2E;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="NoOverlapWithin" vertex="1">
+          <mxGeometry x="222" y="118" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#C08A2E;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="NonEmptySlot" vertex="1">
+          <mxGeometry x="222" y="176" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#C08A2E;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="SlotReleased" vertex="1">
+          <mxGeometry x="222" y="234" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#C08A2E;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="MinGranularity" vertex="1">
+          <mxGeometry x="222" y="292" width="164" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="o1" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF7ED;strokeColor=#4C8C4C;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="oracle_R1_Duration" vertex="1">
+          <mxGeometry x="436" y="60" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o2" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF7ED;strokeColor=#4C8C4C;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="oracle_R2_NoOverlap" vertex="1">
+          <mxGeometry x="436" y="118" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o3" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF7ED;strokeColor=#4C8C4C;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="oracle_R3_FieldOrder" vertex="1">
+          <mxGeometry x="436" y="176" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o4" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF7ED;strokeColor=#4C8C4C;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="oracle_R4_Release" vertex="1">
+          <mxGeometry x="436" y="234" width="164" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o5" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF7ED;strokeColor=#4C8C4C;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="oracle_R5_Granularity" vertex="1">
+          <mxGeometry x="436" y="292" width="164" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- 工件与代码 -->
+        <mxCell id="abook" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F3EEFA;strokeColor=#6B4E9B;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="book_room&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;预约 + 冲突检查&lt;/font&gt;" vertex="1">
+          <mxGeometry x="658" y="60" width="134" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="acancel" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F3EEFA;strokeColor=#6B4E9B;strokeWidth=1.2;fontSize=11;fontFamily=Times New Roman, SimSun;" value="cancel&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;取消预约&lt;/font&gt;" vertex="1">
+          <mxGeometry x="658" y="234" width="134" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fnewen" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#6B7785;strokeWidth=1.1;fontSize=11;fontFamily=Times New Roman, SimSun;" value="_new_id&lt;br&gt;&lt;font style=&quot;font-size:9px;&quot;&gt;生成预约编号&lt;/font&gt;" vertex="1">
+          <mxGeometry x="854" y="118" width="154" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- 需求 → 约束 -->
+        <mxCell id="e_r1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="约束" edge="1" source="r1" target="c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="约束" edge="1" source="r2" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="约束" edge="1" source="r3" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="约束" edge="1" source="r4" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="约束" edge="1" source="r5" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 约束 → 判据 -->
+        <mxCell id="e_c1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="编译" edge="1" source="c1" target="o1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="编译" edge="1" source="c2" target="o2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="编译" edge="1" source="c3" target="o3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="编译" edge="1" source="c4" target="o4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="编译" edge="1" source="c5" target="o5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 判据 → 工件 -->
+        <mxCell id="e_b1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;;exitX=1;exitY=0.5;entryX=0;entryY=0.15;" value="绑定" edge="1" source="o1" target="abook">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="绑定" edge="1" source="o2" target="abook">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;;exitX=1;exitY=0.5;entryX=0;entryY=0.85;" value="绑定" edge="1" source="o3" target="abook">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="绑定" edge="1" source="o4" target="acancel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#4D4D4D;fontSize=9;fontColor=#333333;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;;exitX=1;exitY=0.5;entryX=0;entryY=0.97;" value="" edge="1" source="o5" target="abook">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 代码调用 -->
+        <mxCell id="e_call" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;dashPattern=4 3;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#6B7785;fontSize=9;fontColor=#4D4D4D;labelBackgroundColor=#FFFFFF;fontFamily=Times New Roman, SimSun;" value="calls" edge="1" source="abook" target="fnewen">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 图例与注 -->
+        <mxCell id="legend" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#333333;fontFamily=Times New Roman, SimSun;" value="图例：实线箭头 = 模型 / 判据 / 登记侧关系（约束、编译、绑定）；虚线箭头 = 代码调用（Python ast）。" vertex="1">
+          <mxGeometry x="20" y="338" width="980" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=8.5;fontColor=#555555;fontFamily=Times New Roman, SimSun;" value="注：需求 / 约束来自 model/RoomBooking.sysml；判据由模型确定性编译（不经过 LLM），判据—工件绑定来自 out/trace_registry.json；调用边来自 out/judge/GOLDEN/impl.py 的静态分析。另有 11 条边界场景绑定 5 条需求（图中省略），见 out/trace_graph.json 与 viewer/index.html。" vertex="1">
+          <mxGeometry x="20" y="356" width="1000" height="36" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,4 @@
+# GitNexus 默认忽略 `out/` 目录（它把 out 当作构建产物）。
+# 本仓库的 out/ 里是判据与工件源码（out/oracles/room_booking.py、out/judge/GOLDEN/impl.py），
+# 所以显式取消忽略，让代码图谱能索引它们。
+!out/

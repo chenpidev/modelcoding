@@ -46,7 +46,8 @@ modelcoding/
 │   └── trace_graph.json              统一追溯图
 ├── docs/experiment.md           会议室预订案例实验记录（原 00–04 合并）
 ├── docs/research.md             代码图谱 × 模型追溯探索记录
-├── docs/assets/                 四层追溯链图（drawio + png）
+├── docs/assets/                 追溯链图（AstroScheduler / 会议室两版）+ viewer 截图
+├── viewer/                      可交互追溯图（index.html + graph-data.js + vendor/vis-network）
 └── third_party/                 GitNexus 说明（源码本地不入库）
 ```
 
@@ -56,6 +57,8 @@ modelcoding/
 | `tools/*.py` | 手写工具 |
 | `out/judge/{GOLDEN,V1..V4,T_weak,T_strong}` | 判定用的"被测件 / 基线测试"（**手写产物，勿随意改**；改 V1–V4 会改变 E2 结论） |
 | 其余 `out/**` | 生成物，可随时重跑重建 |
+| `viewer/index.html`、`viewer/vendor/` | 手写：交互图的壳与本地 vis-network 库 |
+| `viewer/graph-data.js` | 生成物（`trace_graph_export.py` 写），不要手改 |
 
 ### tools 一览
 
@@ -67,7 +70,7 @@ modelcoding/
 | `run_judges.py` | E2：T_weak / T_strong / 模型判据 + 决策一致性 + 覆盖/undecided | pytest |
 | `run_e3.py` | 建登记表 + E3a 归因 + E3b① 改阈值（自动改模型并还原） | — |
 | `run_e3_new.py` | E3b② 新增 R6（改模型 → Pilot 校验 → 重导 → 还原） | Windows + powershell |
-| `trace_graph_export.py` | 统一追溯图 → `out/trace_graph.json` | — |
+| `trace_graph_export.py` | 统一追溯图（模型/判据/工件/场景 + 代码调用）→ `out/trace_graph.json`、`viewer/graph-data.js` | — |
 | `run_pipeline.py` | **一键跑上面全部确定性步骤** | — |
 | `ValidateSysML.java/.class` `_tooling/` | Pilot 校验器（`validate-model.ps1` 调用） | JDK + `C:\sysmlcheck`（可选） |
 
@@ -103,7 +106,7 @@ modelcoding/
 .\.venv\Scripts\python.exe tools\run_judges.py         # E2 判定 → out\judge\{results.json,table3.md}
 .\.venv\Scripts\python.exe tools\run_e3.py             # 登记表 + 归因 + 改阈值
 .\.venv\Scripts\python.exe tools\run_e3_new.py         # 新增 R6（可选）
-.\.venv\Scripts\python.exe tools\trace_graph_export.py # out\trace_graph.json
+.\.venv\Scripts\python.exe tools\trace_graph_export.py # out\trace_graph.json + viewer\graph-data.js
 ```
 
 **预期基准**（确定性数值）：约束 5 / 需求 5 / 场景 11 / 判据 5；
@@ -147,6 +150,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 | **GitHub 直连 clone 失败** | 用 `codeload.github.com/.../zip/refs/heads/main` 下载 zip；`gitnexus` 本身可用 npm 装 |
 | **GitNexus 索引里同名函数很多** | 本仓库 `out/judge/` 有 5 份 `impl.py`、`out/judge/GOLDEN` 等；按 `--file`/UID 限定，或只索引选定版本 |
 | **GitNexus cypher 只读** | 不能往图里写节点；要加模型/判据节点须改源码（`NodeLabel` 是封闭联合）或做外挂层 |
+| **GitNexus 默认忽略 `out/`** | 默认忽略列表含 `out/`（当构建产物）；本仓库用 `.gitnexusignore` 里 `!out/` 取消忽略，索引到 45 文件 / 354 节点 / 643 边 |
 
 ---
 
@@ -155,15 +159,16 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 **已完成**
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
-- 统一追溯图：`out/trace_graph.json`（29 节点 / 39 边：5 需求、5 约束、5 判据、3 工件、11 场景）。
+- 统一追溯图：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边）。
+- 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层）+ `viewer/index.html`（可交互：筛选 / 点击看详情）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
 
 **下一步（建议顺序）**
 
-1. 把 `out/judge/GOLDEN/impl.py` 的函数节点（file+line）和 `book_room → _new_id` 调用边并入 `out/trace_graph.json`（代码层快照）。
+1. ✅ 代码层已并入 `out/trace_graph.json`（`file`/`line` + `calls`）；✅ 会议室版四层图与可交互图已出。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
-3. 出会议室版"四层追溯图"（对照 `docs/assets/traceability-chain.*` 的 AstroScheduler 版）。
-4. 决定可视化路线：**A 外挂导出 + 自己的渲染**（已开始）还是 **B fork GitNexus 加模型层**（成本高、需跟上游 rebase）。
+3. 决定可视化路线：**A 外挂导出 + 自己的渲染**（已做）还是 **B fork GitNexus 加模型层**（成本高、需跟上游 rebase）。
+4. 可选：让 GitNexus 的 `impact`/`context` 结果也并进 `trace_graph.json`（判据函数被谁调用等）。
 
 **未决问题**
 
@@ -175,6 +180,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-16（深夜）**：`trace_graph_export.py` 加代码层（`file`/`line`、`function` 节点、`calls` 边）；
+  产出会议室版四层追溯图 `docs/assets/traceability-chain-meeting-room.*`、可交互图 `viewer/index.html`；
+  新增 `.gitnexusignore`（`!out/`，GitNexus 默认忽略 `out/`）。
 - **2026-12-16（晚）**：结构精简——`models/`→`model/`；`ir/`、`oracles/`、`scenarios/`、`trace_registry.json`、`runs/` 合并为 `out/`；
   `docs/experiment/`（00–04）+ `docs/explorations/` 合并为 `docs/experiment.md` + `docs/research.md`；
   移除 LLM 生成类实验的脚本与原始记录（`gen_impl.py`、`gen_contract*.py`、`gen_tests.py`、`run_natural.py`、`make_patches.py`、`summarize_e1.py`、`check_ast_vs_ir.py`、`llm.py` 及 `runs/gen`、`runs/contract`、`runs/natural`）。
