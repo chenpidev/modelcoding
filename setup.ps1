@@ -2,7 +2,7 @@
 # modelcoding 环境安装 / 自检（换机或首次使用时跑一次）
 # 用法： .\setup.ps1
 # 说明： 自动建 .venv 并装 requirements.txt；只做检查，不改其他文件。
-#        SysML v2 Pilot 运行时（C:\sysmlcheck）需按 docs/experiment/04_环境与工具.md 准备。
+#        SysML v2 Pilot 运行时（C:\sysmlcheck）需按 docs/experiment/03_环境与工具.md 准备。
 # ============================================================
 $ErrorActionPreference = "Continue"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -37,14 +37,14 @@ $JdkBin = "C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin"
 $Java = Join-Path $JdkBin "java.exe"
 if (-not (Test-Path $Java)) { $Java = (Get-Command java -ErrorAction SilentlyContinue).Source }
 if ($Java) { & $Java --version 2>&1 | Select-Object -First 1 }
-else { Write-Host "  未找到 Java。validate-model.ps1 / render-model.ps1 需要 JDK 21。" -ForegroundColor Yellow }
+else { Write-Host "  未找到 Java（可选：仅 validate-model.ps1 需要 JDK 21）。" -ForegroundColor Yellow }
 
 Write-Host "=== 3. SysML v2 Pilot 运行时（C:\sysmlcheck） ===" -ForegroundColor Cyan
 $Runtime = "C:\sysmlcheck"
 if (Test-Path (Join-Path $Runtime "kernel\sysml\jupyter-sysml-kernel-0.63.1-all.jar")) {
     Write-Host "  kernel 就绪"
 } else {
-    Write-Host "  缺失。按 docs/experiment/04_环境与工具.md 第 2 节准备 $Runtime\kernel" -ForegroundColor Yellow
+    Write-Host "  缺失。按 docs/experiment/03_环境与工具.md 第 2 节准备 $Runtime\kernel" -ForegroundColor Yellow
 }
 
 Write-Host "=== 4. 可选：代码图谱（GitNexus） ===" -ForegroundColor Cyan

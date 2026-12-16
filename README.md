@@ -30,9 +30,29 @@
 
 闭环：**模型 → 判据与场景 → 沙箱比对 → 失败按登记表归因 → 局部修复 → 演化时增量回归**。
 
+## 从文本模型开始的链路
+
+本仓库**不包含图形化建模/出图**那一段；输入就是一份 SysML v2 文本模型：
+
+```
+models/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
+   │ build_oracles.py
+   ├─→ ir/room_booking.ir.json            中间表示
+   └─→ oracles/room_booking.py            独立判据 ×5
+   │ gen_scenarios.py
+   └─→ scenarios/room_booking.json        边界场景 ×11
+   │ run_judges.py
+   └─→ runs/judge/                        T_weak / T_strong / 模型判据的判定结果
+   │ run_e3.py / run_e3_new.py
+   ├─→ trace_registry.json                追踪登记表（元素 → 判据 → 工件 → 场景）
+   └─→ runs/trace_e3*.json                归因与增量变更
+   │ trace_graph_export.py
+   └─→ runs/trace_graph.json              统一追溯图（模型—判据—工件—场景）
+```
+
 ## 当前状态（2026-12-16）
 
-**会议室预订案例**完整入仓，并已在本仓库内从头跑通：模型 → IR → 判据 → 场景 → 判定 → 归因/变更。
+**会议室预订案例**完整入仓，并已在本仓库内从头跑通：文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更。
 代码图谱（GitNexus）接入"模型—判据—工件—符号"追溯链的探索已开始（`docs/explorations/`）。
 
 ## 快速开始
@@ -52,16 +72,15 @@ E3 元素级 4/4、工件级 4/4；E3b 判据 5→6、场景 11→13；E1 汇总
 
 | 路径 | 内容 |
 |---|---|
-| `models/` | `RoomBooking.sysml`（唯一事实源：5 需求 / 5 约束）；`RoomBooking_Simple.sysml`、`render/` |
+| `models/` | `RoomBooking.sysml`（唯一事实源：5 需求 / 5 约束） |
 | `oracles/` | 模型导出的 5 条独立判据（生成，勿手改） |
 | `scenarios/` | 模型算子派生的 11 条边界场景（生成） |
 | `ir/` | 中间表示（生成） |
-| `tools/` | 判据编译、场景派生、判定、归因、变更、追溯图导出、Pilot 校验/渲染 |
+| `tools/` | 判据编译、场景派生、判定、归因、变更、追溯图导出、Pilot 校验（可选） |
 | `runs/` | E1–E3 运行证据、追溯图 `trace_graph.json`、汇总表 |
 | `trace_registry.json` | 追踪登记表：5 元素 → 5 判据 → 3 工件 → 11 场景（生成） |
-| `docs/experiment/` | 实验说明（00–05）与复跑记录 |
+| `docs/experiment/` | 实验说明（00–04）与复跑记录 |
 | `docs/explorations/` | 代码图谱（GitNexus）探索记录与四层追溯链图 |
-| `figures/` | 原论文图（M-Design 导出） |
 | `third_party/` | GitNexus 源码快照（**本地，不入库**，见 `third_party/README.md`） |
 
 ## 文档

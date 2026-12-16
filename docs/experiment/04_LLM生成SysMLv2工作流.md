@@ -37,7 +37,7 @@
 
 ---
 
-## 三、生成后的三步验证（缺一不可）
+## 三、生成后的两步验证（缺一不可）
 
 ```powershell
 # 1) 存为 models\xxx.sysml，然后校验
@@ -46,10 +46,6 @@
 
 # 2) 若报错：把【报错原文 + 模型文本】一起回喂大模型，要求"只改报错行"
 #    重复直到 0 错误
-
-# 3) 渲染成图
-.\render-model.ps1 models\xxx.sysml
-#    → output\ 下生成 PNG
 ```
 
 ---
@@ -62,12 +58,10 @@
 | `Couldn't resolve reference to Classifier 'Integer'` | 未 import 或库未加载 | `private import ScalarValues::*;` |
 | `An attribute must be typed by attribute definitions` | 用 `attribute` 关联 item | 改成 `ref item room : Room;` |
 | `expecting ';'` / `no viable alternative at input ...` | 缺分号、括号不配对、用了保留字 | 检查第 4 条保留字规则 |
-| `Couldn't resolve reference to Element 'XXX'`（渲染时） | 元素名必须**全限定** | 用 `包名::元素名`，如 `RoomBooking::BookingService` |
-| `Couldn't resolve reference to Membership 'XXX'` | 模型没注册进作用域 | 渲染时用 `process(content, true)`（见 04_环境与工具.md 第六节） |
 
 ---
 
-## 五、从需求到图的完整闭环（本项目的实际做法）
+## 五、从需求到文本模型的完整闭环（本项目的实际做法）
 
 ```
 ① 写需求（自然语言，一段话）
@@ -76,9 +70,7 @@
         ↓  存 models\xxx.sysml
 ③ .\validate-model.ps1   →  0 错则继续；有错则回喂修正
         ↓
-④ .\render-model.ps1     →  output\*.png
-        ↓
-⑤ 插入论文（图 + 代码片段天然一致）
+④ 得到文本模型（后续链路从这里开始：tools\run_pipeline.py）
 ```
 
 ---

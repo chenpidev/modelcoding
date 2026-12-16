@@ -24,6 +24,7 @@
 3. **判据结论是三值**：通过 / 失败 / 不可判定；没有被任何场景触发的判据记 `undecided`，不能算通过。
 4. **追踪登记表 `trace_registry.json` 是追溯主键**：模型元素 → 判据 → 工件（函数）→ 场景。
 5. **代码图谱只用于归因/定位，不参与判定**（这条是研究红线，见 `docs/explorations/`）。
+6. **从文本模型开始**：本仓库不包含图形化建模/出图那一段；输入是 `models/RoomBooking.sysml`，之后（IR → 判据 → 场景 → 判定 → 归因 → 变更）由 `tools/` 跑通。
 
 ---
 
@@ -32,7 +33,6 @@
 | 路径 | 是什么 | 来源 |
 |---|---|---|
 | `models/RoomBooking.sysml` | 会议室预订系统模型：5 需求 / 5 约束 / satisfy | **手写（唯一事实源）** |
-| `models/RoomBooking_Simple.sysml`、`models/render/` | 渲染/示意用的简化模型 | 手写 |
 | `oracles/room_booking.py` | 5 条独立判据（`oracle_R*`） | **生成**：`build_oracles.py` |
 | `ir/room_booking.ir.json` | 中间表示（需求、约束、类型、关系） | **生成**：`build_oracles.py` |
 | `scenarios/room_booking.json` | 11 条边界/序列场景 | **生成**：`gen_scenarios.py` |
@@ -43,10 +43,9 @@
 | `runs/trace_e3a.json` `trace_e3b*.json` | E3 归因与增量变更结果 | **生成**：`run_e3*.py` |
 | `runs/trace_graph.json` | 统一追溯图（模型—判据—工件—场景） | **生成**：`trace_graph_export.py` |
 | `runs/U_check_summary.md` `runs/judge/table3.md` | E1 / E2 汇总 | **生成** |
-| `docs/experiment/` | 原 SEAI 论文实验记录（00–05）+ 复跑记录 | 拷贝 + 改写 |
+| `docs/experiment/` | 原 SEAI 论文实验记录（00–04）+ 复跑记录 | 拷贝 + 改写 |
 | `docs/explorations/` | 代码图谱（GitNexus）探索记录与图 | 本轮产物 |
-| `figures/` | 原论文图（M-Design 导出） | 拷贝 |
-| `setup.ps1` `validate-model.ps1` `render-model.ps1` | 环境安装 / Pilot 校验 / Pilot 渲染 | 手写 |
+| `setup.ps1` `validate-model.ps1` | 环境安装 / Pilot 校验（可选） | 手写 |
 | `third_party/GitNexus/` | GitNexus 源码快照，**本地不入库**（见 `third_party/README.md`） | 下载 |
 
 ### tools 一览
@@ -65,16 +64,16 @@
 | `run_pipeline.py` | **一键跑上面全部确定性步骤** | — |
 | `gen_impl.py` `gen_contract.py` `gen_contract_prose.py` `gen_tests.py` `run_natural.py` | E1/E2 的 LLM 生成环节 | `.env` 的 `DEEPSEEK_API_KEY` |
 | `check_ast_vs_ir.py` | AST ↔ IR 对账 | `C:\sysmlcheck` |
-| `ValidateSysML.java` `RenderSysML.java` `svg2png.py` | Pilot 校验/渲染（`validate-model.ps1` / `render-model.ps1` 调用） | JDK + `C:\sysmlcheck`，`svg2png` 还需 `cairosvg` |
+| `ValidateSysML.java` | Pilot 校验器（`validate-model.ps1` 调用，复制到 `C:\sysmlcheck`） | JDK + `C:\sysmlcheck` |
 | `llm.py` | DeepSeek 客户端（只从仓库根 `.env` 读 key） | — |
 
 ---
 
 ## 3. 环境（换电脑怎么恢复）
 
-- 系统：Windows（`.ps1` 脚本）；Python 3.12；JDK 21（脚本默认 Temurin 21.0.10.7 路径，找不到回退 `java`）。
-- **SysML v2 Pilot**：kernel **0.63.1**（2026-09.1），运行时固定放 `C:\sysmlcheck`（Pilot 对非 ASCII 路径不稳定）。
-  缺失时按 `docs/experiment/04_环境与工具.md` 第 2 节准备（约 141 MB，**不入库**）。
+- 系统：Windows（`.ps1` 脚本）；Python 3.12；JDK 21 仅 `validate-model.ps1` 需要（可选）。
+- **SysML v2 Pilot**（可选）：kernel **0.63.1**（2026-09.1），运行时固定放 `C:\sysmlcheck`（Pilot 对非 ASCII 路径不稳定）。
+  只在做模型校验 / AST 对账时需要；缺失时按 `docs/experiment/03_环境与工具.md` 第 2 节准备（约 141 MB，**不入库**）。
 - **Python 依赖**：`requirements.txt`（目前只有 `pytest`）；`setup.ps1` 会自动建 `.venv` 并安装。
 - **LLM**（仅 E1/E2 生成环节）：仓库根放 `.env`，内容 `DEEPSEEK_API_KEY=...`（不入库）。
 - **可选：代码图谱**：Node `^22.18.0 || >=24.11.0`（**22.14 跑不了**）、`npx -y gitnexus@1.6.12`。
@@ -137,7 +136,7 @@ E1 汇总 P 9/15、M 15/15。重导耗时（约 100–200 ms）随机器浮动�
 |---|---|
 | **Python 没装 pytest** | `setup.ps1` 会装；或 `.venv\Scripts\python.exe -m pip install -r requirements.txt` |
 | **`run_e3*.py` 会临时改模型** | 它们用 `try/finally` 还原；若中途强杀，用 `git checkout models/RoomBooking.sysml` 恢复 |
-| **Pilot 校验要 `C:\sysmlcheck`** | 缺 kernel 时 `validate-model.ps1` 报错退出；`render-model.ps1` 同 |
+| **Pilot 校验要 `C:\sysmlcheck`** | 缺 kernel 时 `validate-model.ps1` 报错退出；不装也能跑 `run_pipeline.py` |
 | **Pilot 不接受非 ASCII 路径** | 运行时固定在 `C:\sysmlcheck`（脚本已复制 `_target.sysml`） |
 | **Windows 写文件变 CRLF** | 用 `newline="\n"`；已修复 `run_e3*.py` |
 | **跑 `run_e3_new.py` 最后一步可能失败** | 它用 `powershell` 调 `validate-model.ps1`；非 Windows 请用 `run_pipeline.py --skip-pilot` |
@@ -146,7 +145,6 @@ E1 汇总 P 9/15、M 15/15。重导耗时（约 100–200 ms）随机器浮动�
 | **GitHub 直连 clone 失败** | 用 `codeload.github.com/.../zip/refs/heads/main` 下载 zip；`gitnexus` 本身可用 npm 装 |
 | **GitNexus 索引里同名函数很多** | 本仓库 `runs/` 有 18 份 `impl.py`；按 `--file`/UID 限定，或只索引选定版本 |
 | **GitNexus cypher 只读** | 不能往图里写节点；要加模型/判据节点须改源码（`NodeLabel` 是封闭联合）或做外挂层 |
-| **M-Design 出图** | 原论文流程：网页版手动/Playwright 导出；本次重构已删除脚本 `gen_mdv2_js.py` |
 
 ---
 
@@ -178,6 +176,7 @@ E1 汇总 P 9/15、M 15/15。重导耗时（约 100–200 ms）随机器浮动�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-16**：省略图形化建模/出图那一段（删除 `models/render/`、`RoomBooking_Simple.sysml`、`figures/`、`render-model.ps1`、`RenderSysML.*`、`svg2png.py`、`docs/experiment/03_建模与出图.md`），从文本模型开始；`docs/experiment` 重编号为 00–04。
 - **2026-12-16**：把 SEAI 论文实验记录（会议室预订案例）拷入本仓库并跑通；新增 `trace_graph_export.py` 与 `runs/trace_graph.json`；新增一键 `run_pipeline.py`；`setup.ps1` 改为建 `.venv`；统一 LF；研究记录（GitNexus 探针、首轮勘察）。详细复跑见 `docs/experiment/RERUN-2026-12-16.md`。
 - **2026-12-16**：`third_party/GitNexus/` 放入上游快照（`96ba9a4`，1.6.12），不入库。
 - **2026-12-16**：仓库初始化（README、`models`、`oracles`、`scenarios`、`tools`、`runs` 等由原实验记录迁入）。

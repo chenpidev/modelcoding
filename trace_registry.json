@@ -1,7 +1,7 @@
 {
   "meta": {
     "model": "models/RoomBooking.sysml",
-    "generated_at": "2026-12-16T21:30:40"
+    "generated_at": "2026-12-16T21:39:48"
   },
   "elements": {
     "RoomBooking::R1_Duration": {

@@ -1,7 +1,7 @@
 ﻿# ============================================================
 # 用官方 SysML v2 Pilot 校验模型（语法 + 语义）
 # 用法： .\validate-model.ps1 models\RoomBooking.sysml
-# 依赖： C:\sysmlcheck 里的 kernel（见 04_环境与工具.md）
+# 依赖： C:\sysmlcheck 里的 kernel（见 03_环境与工具.md）
 # ============================================================
 param([string]$Model = "models\RoomBooking.sysml")
 $ErrorActionPreference = "Continue"
@@ -16,7 +16,7 @@ if (-not (Test-Path "$JdkBin\java.exe")) { $JdkBin = "java" }
 # Pilot 解析器对非 ASCII 路径不稳定，运行时固定在 C:\sysmlcheck
 if (-not (Test-Path $KernelJar)) {
     Write-Host "[error] 未找到运行时：$KernelJar" -ForegroundColor Red
-    Write-Host "  按 04_环境与工具.md 第 2 节下载 kernel 0.63.1 并解压到 $Runtime\kernel" -ForegroundColor Yellow
+    Write-Host "  按 03_环境与工具.md 第 2 节下载 kernel 0.63.1 并解压到 $Runtime\kernel" -ForegroundColor Yellow
     exit 1
 }
 Copy-Item (Join-Path $Tools "ValidateSysML.class") $Runtime -Force -ErrorAction SilentlyContinue
