@@ -82,7 +82,7 @@ modelcoding/
 - **SysML v2 Pilot**（可选）：kernel **0.63.1**（2026-09.1），运行时固定放 `C:\sysmlcheck`
   （Pilot 对非 ASCII 路径不稳定）。只在做模型校验时需要；准备方法见 `docs/experiment.md` §四。
 - **JDK 21**（可选）：仅 `validate-model.ps1` 需要。
-- **可选：GitNexus 界面（模型追溯层）**：Node `^22.18.0 || >=24.11.0`（22.14 跑不了 CLI）；
+- **可选：ModelCoding 界面（模型追溯层，基于 GitNexus 1.6.12 改造）**：Node `^22.18.0 || >=24.11.0`（22.14 跑不了 CLI）；
   源码快照 `third_party/GitNexus/`（commit `96ba9a4`，本地不入库，见 `third_party/README.md`）+ 我们的 `integrations/gitnexus/overlay/`。
   构建/安装见 `integrations/gitnexus/README.md`；启动 `.\integrations\gitnexus\run.ps1`（默认 4747）。
 
@@ -175,7 +175,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 1. ✅ 代码层并入 `out/trace_graph.json`；✅ 会议室版四层图；✅ 走 **A 路线（fork GitNexus 加模型层）**，UI 里有「追溯链」视图 + 点节点看源码。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
 3. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema，成本高）。
-4. （可选）部署 GitNexus 界面（modelcoding.cn / 内网），让外部也能点着看；目前是本机 `run.ps1`。
+4. （可选）部署 ModelCoding 界面（modelcoding.cn / 内网），让外部也能点着看；目前是本机 `run.ps1`（AI 走本机 `.env` 的 MiniMax）。
 
 **未决问题**
 
@@ -187,6 +187,10 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（下午）**：界面外壳改为 **ModelCoding**（Logo `MC`、页面标题、着陆/引导页、文案、AI system prompt；内部包名/存储键/接口不动）；
+  精简 UI：去掉 GitHub 点星、页脚赞助、语言切换（固定简体中文）、帮助按钮、Cypher「查询」FAB、Embedding 状态，并删除 4 个不再引用的组件文件；
+  右侧 AI 聊天接入 **MiniMax**（`MiniMax-M3`）：`/api/local-ai-settings` 从仓库根 `.env` 读 `MINIMAX_*`，`/api/anthropic-proxy` 同源转发绕开 CORS；
+  布局不动（追溯链仍为默认）。
 - **2026-12-17**：GitNexus 模型追溯层落地——fork 1.6.12（`integrations/gitnexus/overlay/` 13 文件）：
   新增 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与 5 种追踪边；`/api/graph` 叠加 `out/trace_graph.json`；
   新增「追溯链」视图（需求→约束→判据→工件→函数）；点节点直接在代码检查器看 SysML/判据/GOLDEN 源码；

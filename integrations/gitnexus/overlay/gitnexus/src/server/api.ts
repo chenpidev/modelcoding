@@ -1241,6 +1241,94 @@ export const createServer = async (port: number, host: string = '127.0.0.1') => 
     res.json({ status: 'ok' });
   });
 
+  // ModelCoding fork: local AI defaults. Reads MINIMAX_* from <cwd>/.env (the
+  // repository root when started via integrations/gitnexus/run.ps1) so the
+  // in-browser assistant is configured without typing the key in every tab.
+  // Localhost-only server; the key is never written to logs or returned to logs.
+  app.get('/api/local-ai-settings', async (req, res) => {
+    try {
+      const envFile = process.env.MODELCODING_ENV_FILE || path.join(process.cwd(), '.env');
+      const raw = await fs.readFile(envFile, 'utf-8');
+      const env = new Map<string, string>();
+      for (const line of raw.split(/\r?\n/)) {
+        const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
+        if (!m) continue;
+        env.set(m[1], m[2].replace(/^["']|["']$/g, '').trim());
+      }
+      const apiKey = env.get('MINIMAX_API_KEY') || '';
+      if (!apiKey) {
+        res.json({});
+        return;
+      }
+      const host = req.get('host') || 'localhost:4747';
+      res.json({
+        minimax: {
+          apiKey,
+          // Route browser calls through the local proxy below (CORS workaround).
+          baseUrl: `http://${host}/api/anthropic-proxy`,
+          model: env.get('MINIMAX_MODEL') || 'MiniMax-M3',
+          // Keep the chat snappy & clean: no raw chain-of-thought in the reply.
+          thinkingMode: env.get('MINIMAX_THINKING_MODE') || 'disabled',
+        },
+      });
+    } catch {
+      res.json({});
+    }
+  });
+
+  // ModelCoding fork: same-origin proxy for the MiniMax (Anthropic-compatible) API.
+  // The browser's Anthropic SDK sends `x-stainless-*` headers that the provider's
+  // CORS preflight rejects; forwarding through the local server sidesteps CORS.
+  app.use('/api/anthropic-proxy', async (req, res) => {
+    try {
+      const envFile = process.env.MODELCODING_ENV_FILE || path.join(process.cwd(), '.env');
+      let upstream = 'https://api.minimaxi.com/anthropic';
+      let envKey = '';
+      try {
+        const raw = await fs.readFile(envFile, 'utf-8');
+        for (const line of raw.split(/\r?\n/)) {
+          const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
+          if (!m) continue;
+          const value = m[2].replace(/^["']|["']$/g, '').trim();
+          if (m[1] === 'MINIMAX_BASE_URL' && value) upstream = value;
+          if (m[1] === 'MINIMAX_API_KEY' && value) envKey = value;
+        }
+      } catch {
+        // fall through to defaults
+      }
+      const target = `${upstream.replace(/\/$/, '')}${req.url}`;
+      const headers: Record<string, string> = {
+        'content-type': 'application/json',
+        'x-api-key': envKey || String(req.headers['x-api-key'] || ''),
+        'anthropic-version': String(req.headers['anthropic-version'] || '2023-06-01'),
+      };
+      if (req.headers['accept']) headers['accept'] = String(req.headers['accept']);
+      if (req.headers['anthropic-beta']) headers['anthropic-beta'] = String(req.headers['anthropic-beta']);
+
+      const upstreamRes = await fetch(target, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(req.body ?? {}),
+      });
+      res.status(upstreamRes.status);
+      const ct = upstreamRes.headers.get('content-type');
+      if (ct) res.setHeader('content-type', ct);
+      res.setHeader('cache-control', 'no-cache');
+      if (upstreamRes.body) {
+        const reader = upstreamRes.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(Buffer.from(value));
+        }
+      }
+      res.end();
+    } catch (err: any) {
+      if (!res.headersSent) res.status(502).json({ error: err?.message || 'proxy error' });
+      else res.end();
+    }
+  });
+
   // SSE heartbeat — clients connect to detect server liveness instantly.
   // When the server shuts down, the TCP connection drops and the client's
   // EventSource fires onerror immediately (no polling delay).

@@ -47,9 +47,9 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
 
 追溯图里既有**模型 / 判据侧**（需求 → 约束 → 判据 → 工件、场景），也有**代码侧**（工件函数的 `file`/`line`、`book_room → _new_id` 的调用边）。
 
-## 看图：GitNexus 界面（模型 + 判据 + 代码）
+## 看图：ModelCoding 界面（模型 + 判据 + 代码 + AI 助手）
 
-![GitNexus 追溯链视图](docs/assets/gitnexus-trace-view.png)
+![ModelCoding 追溯链视图](docs/assets/gitnexus-trace-view.png)
 
 ```powershell
 .\integrations\gitnexus\run.ps1        # 启动（默认 4747；首次会自动给本仓库建索引）
@@ -58,8 +58,8 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
 浏览器打开 <http://localhost:4747> → 选 `modelcoding` → 自动进入「追溯链」视图
 （顶部可切回 力导向图 / 顺序布局 / 径向布局 看完整代码图）。
 
-- 左→右：**场景 ← 需求 → 约束 → 判据 → 工件 → 被调函数**；节点配色沿用 GitNexus 调色板
-  （需求蓝 / 约束琥珀 / 判据绿 / 工件紫 / 场景玫红）。
+- 左→右：**场景 ← 需求 → 约束 → 判据 → 工件 → 被调函数**；节点配色沿用上游调色板
+  （需求蓝 / 约束琥珀 / 判据绿 / 工件紫 / 场景玫红）。界面外壳为 ModelCoding（基于 GitNexus 1.6.12 改造，见 `third_party/README.md`）。
 - **点任意节点 → 右侧代码检查器打开对应源码**：需求/约束 → `model/RoomBooking.sysml` 定义行；
   判据 → `out/oracles/room_booking.py`；工件 → `out/judge/GOLDEN/impl.py`。见 [截图](docs/assets/gitnexus-node-code.png)。
 - 左侧「过滤器」可开关 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与
@@ -67,14 +67,17 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
 - 代码之间的关系（`CALLS` 等）**直接复用 GitNexus 的索引**；模型层由 `out/trace_graph.json` 叠加。
   做法、构建与换机步骤见 [integrations/gitnexus/README.md](integrations/gitnexus/README.md)。
 - 模型改动后跑 `tools/run_pipeline.py`，刷新页面即生效（模型层每次请求现读）；只改代码时才需重新索引。
+- 右上角 **ModelCoding AI**（保留的右侧聊天）：用 **MiniMax**（`MiniMax-M3`）回答，能在图上定位、读源码、给带引用的答案；
+  截图见 [docs/assets/modelcoding-chat.png](docs/assets/modelcoding-chat.png)。API key 放仓库根 `.env` 的 `MINIMAX_API_KEY`（已 gitignore），
+  或点右上角齿轮「AI 设置」手动填；两者都没有时聊天不可用，其余功能不受影响。
 - 另有静态四层图（供论文排版）：[docs/assets/traceability-chain-meeting-room.png](docs/assets/traceability-chain-meeting-room.png)
   （drawio 同目录；AstroScheduler 版 `traceability-chain.png`）。
 
 ## 当前状态（2026-12-16）
 
 **会议室预订案例**完整入仓，并已在本仓库内从头跑通：文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更。
-代码图谱（GitNexus）已集成进 UI：**模型层（需求/约束/判据/工件/场景）+ 代码层**在同一张图里，点节点直接看源码
-（见「看图」；研究与取舍记录见 [docs/research.md](docs/research.md)）。
+ModelCoding 界面已集成**模型层（需求/约束/判据/工件/场景）+ 代码层**，点节点直接看源码，右侧 AI 助手（MiniMax）可对话定位
+（见「看图」；实现见 `integrations/gitnexus/`，研究与取舍见 [docs/research.md](docs/research.md)）。
 
 ## 快速开始
 

@@ -5,7 +5,7 @@
 
 - 上游：GitNexus **1.6.12**（commit `96ba9a4`，PolyForm Noncommercial 1.0.0；学术非商用可用）
 - 快照：`third_party/GitNexus/`（本地，不入库；见 `third_party/README.md`）
-- 本目录：`overlay/`（修改/新增的 13 个源文件）、`apply.ps1`（覆盖进快照）、`run.ps1`（启动服务）
+- 本目录：`overlay/`（修改/新增的 34 个源文件）、`apply.ps1`（覆盖进快照）、`run.ps1`（启动服务）
 
 ## 做了什么
 
@@ -66,3 +66,39 @@
 - `out/trace_graph.json` 不存在时模型层自动关闭（回到纯代码图），所以 fork 也能用于普通仓库。
 - GitNexus 的 `impact` / `context` 等 MCP 工具同样看不到模型层节点；模型→代码的关联目前只在 UI 侧。
 - 上游许可 PolyForm Noncommercial 1.0.0：fork 仅学术/非商业使用；`overlay/` 里的上游代码保留原许可。
+
+
+## 2026-12-17：品牌外衣、界面精简与 MiniMax 助手
+
+### 品牌
+- 界面外壳统一为 **ModelCoding**：页面标题、Header Logo（`MC` + ModelCoding）、着陆/引导页、报错文案、AI 助手名（`ModelCoding AI`）、AI system prompt；
+  节点/布局/配色不变。内部包名（`gitnexus`）、localStorage 键、接口路径保持原样（避免破坏上游逻辑）。
+- 涉及：`index.html`、`Header.tsx`、`RepoLanding.tsx`、`OnboardingGuide.tsx`、`AnalyzeOnboarding.tsx`、`ExecutionDashboard.tsx`、
+  `core/llm/agent.ts`、`locales/{en,zh-CN}/*.json`。
+
+### 界面精简
+- 删除：GitHub 点星按钮、页脚赞助、语言切换（固定简体中文，`i18n/index.ts` 设 `lng: 'zh-CN'`）、帮助按钮、
+  Cypher「查询」FAB、Header 的 Embedding 状态。
+- 删除 4 个不再引用的组件文件：`HelpPanel.tsx`、`QueryFAB.tsx`、`LanguageSwitcher.tsx`、`EmbeddingStatus.tsx`。
+- 布局保持：追溯链视图仍为默认；顶部四个视图标签、左侧浏览器/过滤器、右侧代码检查器与聊天都在。
+
+### AI 聊天（MiniMax）
+- 配置来源：仓库根 `.env`（**已 gitignore，勿提交**）：
+  ```
+  MINIMAX_API_KEY=...
+  MINIMAX_BASE_URL=https://api.minimaxi.com/anthropic   # 国内站；海外站用 https://api.minimax.io/anthropic（当前 key 不适用）
+  MINIMAX_MODEL=MiniMax-M3
+  MINIMAX_THINKING_MODE=disabled   # 关闭思考，回复更干净；也可设 adaptive
+  ```
+- 服务端新增两条本机接口（`gitnexus/src/server/api.ts`）：
+  - `GET /api/local-ai-settings`：读 `<cwd>/.env` 的 `MINIMAX_*`，返回 `{minimax:{apiKey,baseUrl,model,thinkingMode}}`；
+  - `POST /api/anthropic-proxy/*`：同源转发到上游 Anthropic 兼容接口（浏览器直连会被 provider 的 CORS 预检拒绝 —— Anthropic SDK 的 `x-stainless-*` 头不在白名单）。
+- 前端（`hooks/useAppState.tsx`）：打开页面时若本 tab 还没有 key，就拉 `/api/local-ai-settings` 并写入 sessionStorage，自动激活 `minimax` 提供商；
+  之后聊天照常走原 LangGraph agent（搜索/读文件/Cypher 工具 + 引用）。
+- 换机/分享：` .env` 不进仓库；把 `MINIMAX_API_KEY` 写进本机 `.env`，或在界面右上齿轮「AI 设置」里选 MiniMax 填入自己的 key。
+
+### 验证
+- 打开 <http://localhost:4747> → 自动进入「追溯链」，顶部显示 `MC ModelCoding`，无点星/赞助/语言/帮助/查询。
+- 右上角 `ModelCoding AI`：问“R1_Duration 对应哪条约束、判据、函数？”→ 正确回答 `WithinOpenHours → oracle_R1_Duration → book_room`，并给出文件行号引用；
+  同时自动打开代码检查器展示相关 AI 引用。
+- 截图：`docs/assets/gitnexus-trace-view.png`、`docs/assets/gitnexus-node-code.png`、`docs/assets/modelcoding-chat.png`。

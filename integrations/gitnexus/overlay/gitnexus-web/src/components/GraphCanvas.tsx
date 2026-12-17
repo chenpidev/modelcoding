@@ -26,7 +26,6 @@ import {
   SigmaEdgeAttributes,
 } from '../lib/graph-adapter';
 import type { GraphNode } from 'gitnexus-shared';
-import { QueryFAB } from './QueryFAB';
 import Graph from 'graphology';
 import { useTranslation } from 'react-i18next';
 import { LARGE_GRAPH_NODE_THRESHOLD } from '../config/ui-constants';
@@ -524,9 +523,6 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
           </span>
         </div>
       )}
-
-      {/* Query FAB (hidden in trace-chain view: bottom-left is used by scenario labels) */}
-      {graphViewMode !== 'trace' && <QueryFAB />}
 
       {/* AI Highlights toggle - Top Right */}
       <div className="absolute top-4 right-4 z-20">

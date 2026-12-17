@@ -393,6 +393,45 @@ const AppStateProviderInner = ({ children }: { children: ReactNode }) => {
 
   // LLM/Agent state
   const [llmSettings, setLLMSettings] = useState<LLMSettings>(loadSettings);
+
+  // ModelCoding: seed the assistant's provider settings from the local `.env`
+  // (served by /api/local-ai-settings) when this tab has no API key yet.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/local-ai-settings');
+        if (!res.ok) return;
+        const local = (await res.json()) as {
+          minimax?: {
+            apiKey?: string;
+            baseUrl?: string;
+            model?: string;
+            thinkingMode?: string;
+          };
+        };
+        if (cancelled || !local?.minimax?.apiKey) return;
+        setLLMSettings((prev) => {
+          if (prev.minimax?.apiKey) return prev;
+          const next: LLMSettings = {
+            ...prev,
+            activeProvider: 'minimax',
+            minimax: {
+              ...prev.minimax,
+              ...(local.minimax as unknown as LLMSettings['minimax']),
+            },
+          };
+          saveSettings(next);
+          return next;
+        });
+      } catch {
+        // No local config available — the user can still fill AI 设置 manually.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [isSettingsPanelOpen, setSettingsPanelOpen] = useState(false);
   const [isAgentReady, setIsAgentReady] = useState(false);
   const [isAgentInitializing, setIsAgentInitializing] = useState(false);
