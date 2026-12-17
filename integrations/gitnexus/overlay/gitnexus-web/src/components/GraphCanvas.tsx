@@ -399,14 +399,14 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
 
       {/* Hovered node tooltip - only show when NOT selected */}
       {hoveredNodeName && !sigmaSelectedNode && (
-        <div className="pointer-events-none absolute top-4 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-lg border border-border-subtle bg-elevated/95 px-3 py-1.5 backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-16 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-lg border border-border-subtle bg-elevated/95 px-3 py-1.5 backdrop-blur-sm">
           <span className="font-mono text-sm text-text-primary">{hoveredNodeName}</span>
         </div>
       )}
 
       {/* Selection info bar */}
       {sigmaSelectedNode && appSelectedNode && (
-        <div className="absolute top-4 left-1/2 z-20 flex -translate-x-1/2 animate-slide-up items-center gap-2 rounded-xl border border-accent/30 bg-accent/20 px-4 py-2 backdrop-blur-sm">
+        <div className="absolute top-16 left-1/2 z-20 flex -translate-x-1/2 animate-slide-up items-center gap-2 rounded-xl border border-accent/30 bg-accent/20 px-4 py-2 backdrop-blur-sm">
           <div className="h-2 w-2 animate-pulse rounded-full bg-accent" />
           <span className="font-mono text-sm text-text-primary">
             {appSelectedNode.properties.name}
