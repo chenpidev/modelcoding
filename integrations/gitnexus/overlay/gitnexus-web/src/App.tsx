@@ -19,6 +19,7 @@ import {
   fetchServerInfo,
   normalizeServerUrl,
   connectHeartbeat,
+  repoIdentity,
   BackendError,
   type ConnectResult,
   type BackendRepo,
@@ -286,6 +287,61 @@ const AppContent = () => {
     setAvailableRepos,
   ]);
 
+  // After login (or a plain reload) there are no query params: skip the
+  // onboarding / server-connecting screens and open the single official
+  // example directly. While /api/graph downloads we only show a one-line
+  // loading placeholder — no intermediate screens.
+  const directConnectRan = useRef(false);
+  const [directBoot, setDirectBoot] = useState(true);
+
+  useEffect(() => {
+    if (directConnectRan.current) return;
+    directConnectRan.current = true;
+
+    // Query-param auto-connect (above) has its own flow.
+    if (window.location.search || viewMode !== 'onboarding') {
+      setDirectBoot(false);
+      return;
+    }
+
+    const baseUrl = normalizeServerUrl(window.location.origin);
+    (async () => {
+      try {
+        const repos = await fetchRepos();
+        setAvailableRepos(repos);
+        const target = repos[0];
+        if (!target) throw new Error('no official example repository');
+        const result = await connectToServer(
+          window.location.origin,
+          undefined,
+          undefined,
+          repoIdentity(target),
+          { awaitAnalysis: true },
+        );
+        setServerBaseUrl(baseUrl);
+        void refreshServerInfo();
+        await handleServerConnect(result);
+        setProgress(null);
+        fetchRepos()
+          .then((next) => setAvailableRepos(next))
+          .catch(() => {});
+      } catch (err) {
+        console.error('Direct connect failed:', err);
+        setViewMode('onboarding');
+      } finally {
+        setDirectBoot(false);
+      }
+    })();
+  }, [
+    viewMode,
+    handleServerConnect,
+    refreshServerInfo,
+    setAvailableRepos,
+    setProgress,
+    setViewMode,
+    setServerBaseUrl,
+  ]);
+
   const handleFocusNode = useCallback((nodeId: string) => {
     graphCanvasRef.current?.focusNode(nodeId);
   }, []);
@@ -331,6 +387,13 @@ const AppContent = () => {
 
   // Render based on view mode
   if (viewMode === 'onboarding') {
+    if (directBoot) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center bg-void">
+          <span className="text-sm text-text-muted">加载中…</span>
+        </div>
+      );
+    }
     return (
       <DropZone
         onServerConnect={async (result, serverUrl) => {
