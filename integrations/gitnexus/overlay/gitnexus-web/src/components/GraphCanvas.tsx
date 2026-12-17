@@ -412,25 +412,6 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
             <span className="text-text-muted">·</span>
             <span className="text-text-muted">点击节点查看源码 · 左侧「环节」可按阶段看源码</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10px]">
-            <span className="text-text-muted">连线关系：</span>
-            {[
-              ['需求', '#f59e0b', '约束', '约束'],
-              ['需求', '#f43f5e', '场景', '场景'],
-              ['场景', '#22d3ee', '覆盖', '判据'],
-              ['约束', '#10b981', '编译', '判据'],
-              ['判据', '#3b82f6', '验证', '需求'],
-              ['判据', '#14b8a6', '绑定', '工件'],
-              ['工件', '#be185d', '实现', '约束'],
-              ['工件', '#7c3aed', '调用', '调用函数'],
-            ].map(([from, color, how, to]) => (
-              <span key={`${from}-${how}-${to}`}>
-                {from}
-                <span style={{ color }}> —{how}→ </span>
-                {to}
-              </span>
-            ))}
-          </div>
         </div>
       )}
 

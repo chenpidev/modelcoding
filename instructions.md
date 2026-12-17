@@ -165,7 +165,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
 - 统一追溯图：`out/trace_graph.json`（29 节点 / 48 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边；场景→判据 `covers` 11 条）。
-- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求/约束同列 → 场景 → 判据 → 工件 → 调用函数；无列头、无边标签，底部 8 种关系图例含 `场景 —覆盖→ 判据`）、
+- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求/约束同列 → 场景 → 判据 → 工件 → 调用函数；无列头、无边标签，底部只保留节点颜色/顺序一行）、
   「文件流」视图（文件级流水线，FileFlowView.tsx）、「演示流」视图（DemoFlowView.tsx，6 步点「下一步」演示 R1_Duration 全程），点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
