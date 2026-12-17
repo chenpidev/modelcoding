@@ -10,10 +10,13 @@
 
 输出：
   out/trace_graph.json   统一追溯图（模型—判据—工件—场景 + 代码调用边）
-  viewer/graph-data.js   同一份图的 JS 数据（供 viewer/index.html 直接打开）
+
+需求 / 约束节点带 `filePath` + 0-based `startLine/endLine`（SysML 定义的行范围），
+供 GitNexus 探索层（integrations/gitnexus）在 UI 里点节点直接打开对应源码。
 """
 import ast
 import importlib.util
+import re
 import io
 import json
 import os
@@ -57,6 +60,26 @@ def parse_functions(rel):
     return funcs, calls
 
 
+def parse_sysml_defs():
+    """从 model/RoomBooking.sysml 抽取 requirement/constraint 定义的行范围（0 基，对齐 GitNexus 约定）。"""
+    p = os.path.join(ROOT, "model", "RoomBooking.sysml")
+    lines = open(p, encoding="utf-8").read().split("\n")
+    defs = {}
+    for i, line in enumerate(lines):
+        m = re.match(r"\s*(requirement|constraint)\s+def\s+(\w+)\s*\{", line)
+        if not m:
+            continue
+        depth = 0
+        end = i
+        for j in range(i, len(lines)):
+            depth += lines[j].count("{") - lines[j].count("}")
+            if depth <= 0:
+                end = j
+                break
+        defs[m.group(2)] = {"filePath": "model/RoomBooking.sysml", "startLine": i, "endLine": end}
+    return defs
+
+
 def main():
     ir = load_json(os.path.join("out", "ir", "room_booking.ir.json"))
     reg = load_json(os.path.join("out", "trace_registry.json"))
@@ -81,14 +104,21 @@ def main():
         edges.append(dict(source=s, target=t, type=etype, **kw))
 
     # 需求 + 约束（IR）
+    sysml = parse_sysml_defs()
     for rname, meta in ir["requirements"].items():
         cname = meta["constraint"].split("::")[-1]
+        d = sysml.get(rname, {})
         node("req:" + rname, "requirement", name=rname,
-             qualified=meta["model_element"], constraint=cname)
+             qualified=meta["model_element"], constraint=cname,
+             filePath=d.get("filePath", "model/RoomBooking.sysml"),
+             startLine=d.get("startLine"), endLine=d.get("endLine"))
         edge("req:" + rname, "con:" + cname, "has_constraint")
     for cname, meta in ir["constraints"].items():
+        d = sysml.get(cname, {})
         node("con:" + cname, "constraint", name=cname,
-             expr=meta["expr_sysml"], operators=meta.get("operators", []))
+             expr=meta["expr_sysml"], operators=meta.get("operators", []),
+             filePath=d.get("filePath", "model/RoomBooking.sysml"),
+             startLine=d.get("startLine"), endLine=d.get("endLine"))
 
     # 判据 + 工件（登记表）
     for elem, info in reg["elements"].items():
@@ -110,7 +140,8 @@ def main():
 
     # 场景（target 指向需求元素）
     for s in scen:
-        node("scen:" + s["id"], "scenario", name=s["id"], derived_from=s.get("derived_from", ""))
+        node("scen:" + s["id"], "scenario", name=s["id"], derived_from=s.get("derived_from", ""),
+             filePath="out/scenarios/room_booking.json", target=s.get("target", ""))
         tgt = s["target"].split("::")[-1]
         edge("req:" + tgt, "scen:" + s["id"], "has_scenario")
 
@@ -142,14 +173,6 @@ def main():
     path = os.path.join(ROOT, "out", "trace_graph.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-
-    # 供 viewer 直接打开（file://）的数据文件
-    viewer = os.path.join(ROOT, "viewer")
-    if os.path.isdir(viewer):
-        with open(os.path.join(viewer, "graph-data.js"), "w", encoding="utf-8", newline="\n") as f:
-            f.write("window.GRAPH = ")
-            json.dump(out, f, ensure_ascii=False)
-            f.write(";\n")
 
     print(f"节点 {len(nodes)}，边 {len(edges)}")
     print("节点类型:", dict(Counter(n["type"] for n in nodes)))

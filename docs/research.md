@@ -205,15 +205,31 @@ R5_Granularity┘
 
 **2026-12-16 晚更新**：代码层已并入 `out/trace_graph.json`（29 节点 / 37 边）——
 `oracle` / `artifact` 带 `file`、`line`；新增 `function` 节点 `_new_id` 与 `calls` 边（`book_room → _new_id`）；
-另产出会议室版四层图 `docs/assets/traceability-chain-meeting-room.*` 与可交互图 `viewer/index.html`。
-代码层用 Python `ast` 直接取（本仓库规模小，运行期不必依赖 GitNexus）。
+静态四层图 `docs/assets/traceability-chain-meeting-room.*`。
 
 **一个 GitNexus 的坑**：它的默认忽略列表包含 `out/`（当作构建输出），索引本仓库时 `out/oracles`、`out/judge` 会被跳过；
-仓库里加了 `.gitnexusignore`（`!out/`）取消忽略——之后索引到 45 文件 / 354 节点 / 643 边（含 `out/oracles/room_booking.py`、`out/judge/GOLDEN/impl.py`）。
+仓库里加了 `.gitnexusignore`（`!out/`）取消忽略（同时忽略 `integrations/`，避免把 overlay 里的 GitNexus 源码当项目代码）；
+之后索引到 42 文件 / 348 节点 / 752 边（含 `out/oracles/room_booking.py`、`out/judge/GOLDEN/impl.py`）。
 
-### 5. 下一步（建议）
+### 5. 2026-12-17：落地（采用 A 路线的 fork 版）
 
-1. ✅ **并代码层**：已完成（见上）。
-2. **做"定位/影响"对照**：以 V1–V4 四个缺陷为输入，比"登记表（元素→工件）"与"加代码图（→符号/调用者）"两种口径的定位结果。
-3. ✅ **可视化**：静态四层图 `docs/assets/traceability-chain-meeting-room.png`；交互版 `viewer/index.html`（已能看模型—判据—工件—场景 + 调用边）。
-4. **待定**：论文/演示要的是静态图还是可点工具？这决定是否还要走 B（fork GitNexus UI）。
+> 结论先行：**fork GitNexus 1.6.12 加一个"模型层 overlay"**，UI、配色、布局、代码检查器、文件树、搜索全部复用原装；
+> 代码关系（`CALLS` / `DEFINES` / `CONTAINS` …）直接来自 GitNexus 索引；模型层由 `out/trace_graph.json` 在 `/api/graph` 叠加。
+> 实现与使用见 `integrations/gitnexus/`。
+
+- **数据**：`gitnexus/src/server/model-layer.ts` 读 `out/trace_graph.json`：
+  需求/约束/场景 → 新节点（带 `filePath` + 0-based `startLine/endLine`）；`out/oracles/room_booking.py` 的判据函数复用 GitNexus 的
+  `Function` 节点改标 `Oracle`；`out/judge/GOLDEN/impl.py` 的工件函数改标 `Artifact`；新增 5 种追踪边；
+  `CALLS`（`book_room → _new_id`）不重造，直接用索引结果。
+- **接入点**：`/api/graph` 的 JSON 与 NDJSON 流式返回都合并模型层（每次请求现读，改模型后刷新页面即生效，不用重索引）。
+- **前端**：`NODE_COLORS / NODE_SIZES / FILTERABLE_LABELS / EDGE_INFO` 加新类型（沿用 GitNexus 调色板）；
+  新增「追溯链」视图 `knowledgeGraphToTraceGraphology`（需求→约束→判据→工件→被调函数，场景在左；带图例），有模型层的仓库默认进这个视图。
+- **点节点看源码**：沿用 GitNexus 的 `CodeReferencesPanel`——需求/约束 → `model/RoomBooking.sysml` 行区间；判据 → 判据函数；工件 → `GOLDEN/impl.py`。
+- **边界**：模型层只在 `/api/graph` 叠加，不写进 `.gitnexus` 图库 → CLI / MCP / Cypher 看不到模型层（要进库需改 ingestion + DB schema）。
+- **放弃上一版自研 `viewer/`**：功能被 GitNexus 界面覆盖（配色/代码检查/文件树/搜索/布局），不再维护两套 UI。
+
+### 6. 下一步（建议）
+
+1. **做"定位/影响"对照**：以 V1–V4 四个缺陷为输入，比"登记表（元素→工件）"与"加代码图（→符号/调用者）"两种口径的定位结果。
+2. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema）。
+3. （可选）部署 GitNexus 界面到 modelcoding.cn / 内网，供外部直接点着看。

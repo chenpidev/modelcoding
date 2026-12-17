@@ -6,7 +6,7 @@
       "n_failed": 0,
       "raw_tail": [
         "................                                                         [100%]",
-        "16 passed in 0.28s"
+        "16 passed in 0.20s"
       ]
     },
     "T_strong": {
@@ -14,7 +14,7 @@
       "n_failed": 0,
       "raw_tail": [
         "............                                                             [100%]",
-        "12 passed in 0.22s"
+        "12 passed in 0.14s"
       ]
     },
     "O": {
@@ -244,7 +244,7 @@
       "raw_tail": [
         "=========================== short test summary info ===========================",
         "FAILED test_impl.py::test_book_room_at_open_boundary_is_accepted - ValueError...",
-        "1 failed, 15 passed in 0.61s"
+        "1 failed, 15 passed in 0.31s"
       ]
     },
     "T_strong": {
@@ -257,7 +257,7 @@
       "raw_tail": [
         "FAILED test_impl.py::test_r2_overlap_rejected - ValueError: slot must be with...",
         "FAILED test_impl.py::test_r2_adjacent_bookings_allowed - ValueError: slot mus...",
-        "3 failed, 9 passed in 0.57s"
+        "3 failed, 9 passed in 0.31s"
       ]
     },
     "O": {
@@ -494,7 +494,7 @@
       "raw_tail": [
         "=========================== short test summary info ===========================",
         "FAILED test_impl.py::test_book_room_adjacent_bookings_are_accepted - ValueErr...",
-        "1 failed, 15 passed in 0.54s"
+        "1 failed, 15 passed in 0.34s"
       ]
     },
     "T_strong": {
@@ -505,7 +505,7 @@
       "raw_tail": [
         "=========================== short test summary info ===========================",
         "FAILED test_impl.py::test_r2_adjacent_bookings_allowed - ValueError: slot ove...",
-        "1 failed, 11 passed in 0.57s"
+        "1 failed, 11 passed in 0.31s"
       ]
     },
     "O": {
@@ -739,7 +739,7 @@
       "n_failed": 0,
       "raw_tail": [
         "................                                                         [100%]",
-        "16 passed in 0.20s"
+        "16 passed in 0.15s"
       ]
     },
     "T_strong": {
@@ -750,7 +750,7 @@
       "raw_tail": [
         "=========================== short test summary info ===========================",
         "FAILED test_impl.py::test_r5_14_minutes_rejected - Failed: DID NOT RAISE Valu...",
-        "1 failed, 11 passed in 0.47s"
+        "1 failed, 11 passed in 0.31s"
       ]
     },
     "O": {
@@ -995,7 +995,7 @@
       "raw_tail": [
         "FAILED test_impl.py::test_cancel_twice_second_returns_false - AssertionError:...",
         "FAILED test_impl.py::test_cancel_frees_slot_for_rebooking - ValueError: slot ...",
-        "3 failed, 13 passed in 0.58s"
+        "3 failed, 13 passed in 0.35s"
       ]
     },
     "T_strong": {
@@ -1006,7 +1006,7 @@
       "raw_tail": [
         "=========================== short test summary info ===========================",
         "FAILED test_impl.py::test_r4_cancel_then_rebook_succeeds - AssertionError: as...",
-        "1 failed, 11 passed in 0.49s"
+        "1 failed, 11 passed in 0.28s"
       ]
     },
     "O": {

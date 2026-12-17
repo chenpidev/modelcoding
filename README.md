@@ -47,19 +47,34 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
 
 追溯图里既有**模型 / 判据侧**（需求 → 约束 → 判据 → 工件、场景），也有**代码侧**（工件函数的 `file`/`line`、`book_room → _new_id` 的调用边）。
 
-## 看图
+## 看图：GitNexus 界面（模型 + 判据 + 代码）
 
-- **静态四层追溯链**：[docs/assets/traceability-chain-meeting-room.png](docs/assets/traceability-chain-meeting-room.png)
-  （drawio 源文件同目录；另有一张 AstroScheduler 版 `traceability-chain.png`）
-- **可交互追溯图**：浏览器直接打开 `viewer/index.html`（离线可用，无需起服务）——
-  可按类型筛选、点节点看 `file`/`line` 与邻居、`calls` 调用边为虚线；截图见 [docs/assets/viewer-screenshot.png](docs/assets/viewer-screenshot.png)。
-- 数据：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数、11 场景）。
-  由 `tools/trace_graph_export.py` 生成，同时写出 `viewer/graph-data.js`。
+![GitNexus 追溯链视图](docs/assets/gitnexus-trace-view.png)
+
+```powershell
+.\integrations\gitnexus\run.ps1        # 启动（默认 4747；首次会自动给本仓库建索引）
+```
+
+浏览器打开 <http://localhost:4747> → 选 `modelcoding` → 自动进入「追溯链」视图
+（顶部可切回 力导向图 / 顺序布局 / 径向布局 看完整代码图）。
+
+- 左→右：**场景 ← 需求 → 约束 → 判据 → 工件 → 被调函数**；节点配色沿用 GitNexus 调色板
+  （需求蓝 / 约束琥珀 / 判据绿 / 工件紫 / 场景玫红）。
+- **点任意节点 → 右侧代码检查器打开对应源码**：需求/约束 → `model/RoomBooking.sysml` 定义行；
+  判据 → `out/oracles/room_booking.py`；工件 → `out/judge/GOLDEN/impl.py`。见 [截图](docs/assets/gitnexus-node-code.png)。
+- 左侧「过滤器」可开关 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与
+  `Has constraint / Compiled to / Verifies / Binds / Has scenario` 边；顶部搜索可搜模型节点（`R1_Duration`、`oracle_R5`…）。
+- 代码之间的关系（`CALLS` 等）**直接复用 GitNexus 的索引**；模型层由 `out/trace_graph.json` 叠加。
+  做法、构建与换机步骤见 [integrations/gitnexus/README.md](integrations/gitnexus/README.md)。
+- 模型改动后跑 `tools/run_pipeline.py`，刷新页面即生效（模型层每次请求现读）；只改代码时才需重新索引。
+- 另有静态四层图（供论文排版）：[docs/assets/traceability-chain-meeting-room.png](docs/assets/traceability-chain-meeting-room.png)
+  （drawio 同目录；AstroScheduler 版 `traceability-chain.png`）。
 
 ## 当前状态（2026-12-16）
 
 **会议室预订案例**完整入仓，并已在本仓库内从头跑通：文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更。
-代码图谱（GitNexus）接入"模型—判据—工件—符号"追溯链的探索见 [docs/research.md](docs/research.md)。
+代码图谱（GitNexus）已集成进 UI：**模型层（需求/约束/判据/工件/场景）+ 代码层**在同一张图里，点节点直接看源码
+（见「看图」；研究与取舍记录见 [docs/research.md](docs/research.md)）。
 
 ## 快速开始
 
@@ -81,8 +96,8 @@ E3 元素级 4/4、工件级 4/4；E3b 判据 5→6、场景 11→13。
 | `model/` | `RoomBooking.sysml`——唯一事实源（5 需求 / 5 约束） |
 | `tools/` | 判据编译、场景派生、判定、归因、变更、追溯图导出、Pilot 校验（`validate-model.ps1`） |
 | `out/` | **全部产物**：`ir/`、`oracles/`、`scenarios/`、`judge/`、`trace_registry.json`、`trace_e3*.json`、`trace_graph.json` |
-| `docs/` | `experiment.md`（实验记录）、`research.md`（代码图谱研究）、`assets/`（追溯链图 + viewer 截图） |
-| `viewer/` | 可交互追溯图 `index.html`（含 `graph-data.js`、本地 `vendor/vis-network.min.js`） |
+| `docs/` | `experiment.md`（实验记录）、`research.md`（代码图谱研究）、`assets/`（追溯链图 + GitNexus 截图） |
+| `integrations/gitnexus/` | GitNexus 集成：`overlay/`（改动源文件）+ `apply.ps1` / `run.ps1` + README |
 | `third_party/` | GitNexus 源码快照（**本地，不入库**，见 `third_party/README.md`） |
 
 根目录：`README.md`、`instructions.md`、`AGENTS.md`、`requirements.txt`、`setup.ps1`、`validate-model.ps1`。
@@ -92,11 +107,13 @@ E3 元素级 4/4、工件级 4/4；E3b 判据 5→6、场景 11→13。
 - [instructions.md](instructions.md)：工作手册（不变式、环境、流程、约定、坑、下一步、历史）。
 - [docs/experiment.md](docs/experiment.md)：会议室预订案例的实验记录（术语、设置、结果、环境、LLM 工作流、复跑）。
 - [docs/research.md](docs/research.md)：代码图谱 × 模型追溯的探索记录。
+- [integrations/gitnexus/README.md](integrations/gitnexus/README.md)：GitNexus 模型追溯层集成（做了什么、怎么用、换机、边界）。
 
 ## 第三方代码
 
 `third_party/GitNexus/` 为上游 **GitNexus** 快照（commit `96ba9a4`，1.6.12，2026-12-15），
 许可 **PolyForm Noncommercial 1.0.0**（非 OSI 开源；学术非商用可用）。**不入库**，按 commit 取回即可。
+本仓库通过 `integrations/gitnexus/overlay/` 给快照打了「模型追溯层」补丁（快照仍是本地副本）；上游部分保留其原许可。
 
 ## 链接 / 许可
 

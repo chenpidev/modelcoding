@@ -46,9 +46,9 @@ modelcoding/
 │   └── trace_graph.json              统一追溯图
 ├── docs/experiment.md           会议室预订案例实验记录（原 00–04 合并）
 ├── docs/research.md             代码图谱 × 模型追溯探索记录
-├── docs/assets/                 追溯链图（AstroScheduler / 会议室两版）+ viewer 截图
-├── viewer/                      可交互追溯图（index.html + graph-data.js + vendor/vis-network）
-└── third_party/                 GitNexus 说明（源码本地不入库）
+├── docs/assets/                 追溯链图（AstroScheduler / 会议室两版）+ GitNexus 截图
+├── integrations/gitnexus/       GitNexus 集成：overlay + apply.ps1 + run.ps1 + README
+└── third_party/                 GitNexus 源码快照与说明（本地不入库）
 ```
 
 | 在哪 | 是输入还是产物 |
@@ -57,8 +57,8 @@ modelcoding/
 | `tools/*.py` | 手写工具 |
 | `out/judge/{GOLDEN,V1..V4,T_weak,T_strong}` | 判定用的"被测件 / 基线测试"（**手写产物，勿随意改**；改 V1–V4 会改变 E2 结论） |
 | 其余 `out/**` | 生成物，可随时重跑重建 |
-| `viewer/index.html`、`viewer/vendor/` | 手写：交互图的壳与本地 vis-network 库 |
-| `viewer/graph-data.js` | 生成物（`trace_graph_export.py` 写），不要手改 |
+| `integrations/gitnexus/overlay/**` | 我们改的 GitNexus 源文件（13 个；`apply.ps1` 覆盖进快照） |
+| `third_party/GitNexus/**` | 上游快照 + 本地构建产物（不入库） |
 
 ### tools 一览
 
@@ -70,7 +70,7 @@ modelcoding/
 | `run_judges.py` | E2：T_weak / T_strong / 模型判据 + 决策一致性 + 覆盖/undecided | pytest |
 | `run_e3.py` | 建登记表 + E3a 归因 + E3b① 改阈值（自动改模型并还原） | — |
 | `run_e3_new.py` | E3b② 新增 R6（改模型 → Pilot 校验 → 重导 → 还原） | Windows + powershell |
-| `trace_graph_export.py` | 统一追溯图（模型/判据/工件/场景 + 代码调用）→ `out/trace_graph.json`、`viewer/graph-data.js` | — |
+| `trace_graph_export.py` | 统一追溯图（模型/判据/工件/场景 + 代码调用；需求/约束带 SysML 行号）→ `out/trace_graph.json` | — |
 | `run_pipeline.py` | **一键跑上面全部确定性步骤** | — |
 | `ValidateSysML.java/.class` `_tooling/` | Pilot 校验器（`validate-model.ps1` 调用） | JDK + `C:\sysmlcheck`（可选） |
 
@@ -82,10 +82,12 @@ modelcoding/
 - **SysML v2 Pilot**（可选）：kernel **0.63.1**（2026-09.1），运行时固定放 `C:\sysmlcheck`
   （Pilot 对非 ASCII 路径不稳定）。只在做模型校验时需要；准备方法见 `docs/experiment.md` §四。
 - **JDK 21**（可选）：仅 `validate-model.ps1` 需要。
-- **可选：代码图谱**：Node `^22.18.0 || >=24.11.0`、`npx -y gitnexus@1.6.12`；
-  源码快照 `third_party/GitNexus/`（commit `96ba9a4`，本地不入库，见 `third_party/README.md`）。
+- **可选：GitNexus 界面（模型追溯层）**：Node `^22.18.0 || >=24.11.0`（22.14 跑不了 CLI）；
+  源码快照 `third_party/GitNexus/`（commit `96ba9a4`，本地不入库，见 `third_party/README.md`）+ 我们的 `integrations/gitnexus/overlay/`。
+  构建/安装见 `integrations/gitnexus/README.md`；启动 `.\integrations\gitnexus\run.ps1`（默认 4747）。
 
-换机步骤：`git clone` → `.\setup.ps1` →（如需校验）准备 `C:\sysmlcheck` → `.\.venv\Scripts\python.exe tools\run_pipeline.py`。
+换机步骤：`git clone` → `.\setup.ps1` →（如需校验）准备 `C:\sysmlcheck` → `.\.venv\Scripts\python.exe tools\run_pipeline.py`
+→（如需 GitNexus 界面）按 `integrations/gitnexus/README.md` 取快照 + 构建 + `run.ps1`。
 
 ---
 
@@ -106,7 +108,7 @@ modelcoding/
 .\.venv\Scripts\python.exe tools\run_judges.py         # E2 判定 → out\judge\{results.json,table3.md}
 .\.venv\Scripts\python.exe tools\run_e3.py             # 登记表 + 归因 + 改阈值
 .\.venv\Scripts\python.exe tools\run_e3_new.py         # 新增 R6（可选）
-.\.venv\Scripts\python.exe tools\trace_graph_export.py # out\trace_graph.json + viewer\graph-data.js
+.\.venv\Scripts\python.exe tools\trace_graph_export.py # out\trace_graph.json（含 SysML 行号，供 GitNexus 点击跳源码）
 ```
 
 **预期基准**（确定性数值）：约束 5 / 需求 5 / 场景 11 / 判据 5；
@@ -132,6 +134,8 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 6. **术语**（与 `docs/experiment.md` §一 一致）：判据 / 工件 / 模型元素 / 场景 / 登记表 / 三值判定（通过·失败·不可判定）。
 7. **模型是唯一事实源**：`MANIFEST` 在 `out/judge/GOLDEN/impl.py` 里（记录函数→约束）；它是被测件的一部分，
    不随模型自动更新；改模型后若涉及 MANIFEST 覆盖的约束名，需同步（否则 E3 归因表会不准）。
+8. **GitNexus 模型层是 API 边界叠加**：`/api/graph` 每次请求现读 `out/trace_graph.json` 拼模型节点/边，**不写进 `.gitnexus` 图库**；
+   因此 UI 能看到模型层，而 CLI / MCP / Cypher 仍只看到代码图。改集成只动 `integrations/gitnexus/overlay/`，再 `apply.ps1` + 构建。
 
 ---
 
@@ -149,8 +153,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 | **`gitnexus query` 空/差** | 1.6.12 依赖 FTS 扩展，离线装不上（extension 404）；可 `HF_ENDPOINT=https://hf-mirror.com` 配嵌入后再用；`context/impact/trace` 不依赖 FTS |
 | **GitHub 直连 clone 失败** | 用 `codeload.github.com/.../zip/refs/heads/main` 下载 zip；`gitnexus` 本身可用 npm 装 |
 | **GitNexus 索引里同名函数很多** | 本仓库 `out/judge/` 有 5 份 `impl.py`、`out/judge/GOLDEN` 等；按 `--file`/UID 限定，或只索引选定版本 |
-| **GitNexus cypher 只读** | 不能往图里写节点；要加模型/判据节点须改源码（`NodeLabel` 是封闭联合）或做外挂层 |
-| **GitNexus 默认忽略 `out/`** | 默认忽略列表含 `out/`（当构建产物）；本仓库用 `.gitnexusignore` 里 `!out/` 取消忽略，索引到 45 文件 / 354 节点 / 643 边 |
+| **模型层在 CLI/MCP/Cypher 里看不到** | 模型层只在 `/api/graph` 叠加（UI 可见）；要进库得改 ingestion + DB schema，成本高，暂不做 |
+| **GitNexus 默认忽略 `out/`** | 默认忽略列表含 `out/`（当构建产物）；本仓库用 `.gitnexusignore` 里 `!out/` 取消忽略；同时忽略 `integrations/`（避免把 overlay 里的 GitNexus 源码当项目代码索引）→ 42 文件 / 348 节点 / 752 边 |
+| **改了 fork 的源码不生效** | 要 `cd third_party\GitNexus\gitnexus; npm run build:web`（约 1.5 分钟）再重启 `run.ps1`；overlay 改了要重新 `apply.ps1` |
 
 ---
 
@@ -160,15 +165,17 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
 - 统一追溯图：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边）。
-- 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层）+ `viewer/index.html`（可交互：筛选 / 点击看详情）。
+- **GitNexus 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→判据→工件→函数，场景在左），
+  点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
+- 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
 
 **下一步（建议顺序）**
 
-1. ✅ 代码层已并入 `out/trace_graph.json`（`file`/`line` + `calls`）；✅ 会议室版四层图与可交互图已出。
+1. ✅ 代码层并入 `out/trace_graph.json`；✅ 会议室版四层图；✅ 走 **A 路线（fork GitNexus 加模型层）**，UI 里有「追溯链」视图 + 点节点看源码。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
-3. 决定可视化路线：**A 外挂导出 + 自己的渲染**（已做）还是 **B fork GitNexus 加模型层**（成本高、需跟上游 rebase）。
-4. 可选：让 GitNexus 的 `impact`/`context` 结果也并进 `trace_graph.json`（判据函数被谁调用等）。
+3. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema，成本高）。
+4. （可选）部署 GitNexus 界面（modelcoding.cn / 内网），让外部也能点着看；目前是本机 `run.ps1`。
 
 **未决问题**
 
@@ -180,6 +187,10 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17**：GitNexus 模型追溯层落地——fork 1.6.12（`integrations/gitnexus/overlay/` 13 文件）：
+  新增 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与 5 种追踪边；`/api/graph` 叠加 `out/trace_graph.json`；
+  新增「追溯链」视图（需求→约束→判据→工件→函数）；点节点直接在代码检查器看 SysML/判据/GOLDEN 源码；
+  移除上一版自研 `viewer/`（改为 GitNexus 一套）；`.gitnexusignore` 增加 `integrations/`；重新索引 42 文件 / 348 节点 / 752 边。
 - **2026-12-16（深夜）**：`trace_graph_export.py` 加代码层（`file`/`line`、`function` 节点、`calls` 边）；
   产出会议室版四层追溯图 `docs/assets/traceability-chain-meeting-room.*`、可交互图 `viewer/index.html`；
   新增 `.gitnexusignore`（`!out/`，GitNexus 默认忽略 `out/`）。

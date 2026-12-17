@@ -2,3 +2,7 @@
 # 本仓库的 out/ 里是判据与工件源码（out/oracles/room_booking.py、out/judge/GOLDEN/impl.py），
 # 所以显式取消忽略，让代码图谱能索引它们。
 !out/
+
+# `integrations/gitnexus/overlay/` 是上游 GitNexus 源码的副本（fork 补丁），不是本仓库代码，
+# 不参与代码图谱，否则会把 GitNexus 自己的 TS 代码当成项目代码索引进来。
+integrations/

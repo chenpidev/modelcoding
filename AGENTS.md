@@ -8,4 +8,5 @@
    `model/RoomBooking.sysml` 后重跑 `tools/` 里的脚本。
 3. 改完先验证：`.\.venv\Scripts\python.exe tools\run_pipeline.py`（确定性全链，约 1 分钟）。
 4. 不要提交 `.env`、`.venv/`、`.gitnexus/`、`third_party/GitNexus/`（见 `.gitignore`）。
-5. 研究路线（代码图谱 × 追溯链）见 `instructions.md` §7 与 `docs/research.md`。
+5. 研究路线（代码图谱 × 追溯链）见 `instructions.md` §7 与 `docs/research.md`；
+   GitNexus 界面（模型追溯层）的集成说明见 `integrations/gitnexus/README.md`。
