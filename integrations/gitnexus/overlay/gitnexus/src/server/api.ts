@@ -1263,7 +1263,9 @@ export const createServer = async (port: number, host: string = '127.0.0.1') => 
       const host = req.get('host') || 'localhost:4747';
       res.json({
         minimax: {
-          apiKey,
+          // Never ship the real key to the browser: the local proxy injects it
+          // server-side. A placeholder keeps the UI's provider validation happy.
+          apiKey: 'local-proxy',
           // Route browser calls through the local proxy below (CORS workaround).
           baseUrl: `http://${host}/api/anthropic-proxy`,
           model: env.get('MINIMAX_MODEL') || 'MiniMax-M3',
