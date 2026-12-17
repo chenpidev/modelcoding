@@ -58,7 +58,8 @@
    「LLM生成代码」是模型驱动生成的实现（`out/judge/GOLDEN/impl.py`）。
 4. **ModelCoding AI**（右上角）：问它「需求 R1_Duration 对应哪个判据函数？」它会查图、读文件，给出带行号引用的回答，
    并自动把引用打开到侧边代码区。见 [截图](docs/assets/modelcoding-chat.png)。
-5. **其它视图**：顶部还能切到 力导向图 / 顺序布局 / 径向布局 看完整代码图（含全部代码与文档）。
+5. **力导向图**：顶部另一个页签是代码全图（力导向布局，含全部代码与文档），看全仓库结构用；默认进入「追溯链」。
+   （视图只保留「追溯链」+「力导向图」两个；顺序布局 / 径向布局已隐藏。）
 6. **只用官方示例**：不支持导入其他 GitHub 仓库（导入 / 分析入口已移除，界面只展示官方示例白名单 `modelcoding`）；
    以后加示例：把示例名加进 `gitnexus-web/src/services/backend-client.ts` 的 `OFFICIAL_EXAMPLE_NAMES`。
 

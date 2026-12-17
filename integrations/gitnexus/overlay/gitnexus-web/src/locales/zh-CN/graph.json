@@ -114,7 +114,10 @@
     "lines_one": "{{count}} 行",
     "lines_other": "{{count}} 行",
     "codeNotAvailable": "内存中没有 {{path}} 的代码内容",
-    "sourceUnavailable": "此索引无法提供完整源码。"
+    "sourceUnavailable": "此索引无法提供完整源码。",
+    "folderHint": "这是一个文件夹 —— 请在左侧文件树里展开它，并选择里面的具体文件查看源码。",
+    "loadFailed": "加载源码失败：{{message}}",
+    "retry": "重试"
   },
   "canvas": {
     "viewModes": {

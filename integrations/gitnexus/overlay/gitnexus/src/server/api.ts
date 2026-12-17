@@ -855,6 +855,15 @@ export const handleFileRequest = async (
       return;
     }
 
+    // A directory is not a file: reject with 400 instead of letting fs.readFile
+    // throw EISDIR as a 500. A 500 would count as a backend failure in the web
+    // client's shared circuit breaker (3 failures -> 30s open for all APIs).
+    const targetStat = await fs.stat(realFull);
+    if (targetStat.isDirectory()) {
+      res.status(400).json({ error: 'Path is a directory, not a file' });
+      return;
+    }
+
     // Optional line-range support: ?startLine=10&endLine=50 (0-indexed,
     // inclusive). Validated after the path checks but before readFile, so a
     // bad range never reads the file's content.

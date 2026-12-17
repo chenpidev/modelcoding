@@ -324,6 +324,7 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
 
   const selectedFilePath = selectedNode?.properties?.filePath;
   const selectedIsFile = selectedNode?.label === 'File' && !!selectedFilePath;
+  const selectedIsFolder = selectedNode?.label === 'Folder' && !!selectedFilePath;
   const showSelectedViewer = !!selectedNode && !!selectedFilePath;
   const showCitations = aiReferences.length > 0;
 
@@ -335,15 +336,22 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
   const [fileResult, setFileResult] = useState<ReadFileResult | null>(null);
   const [sourceUnavailable, setSourceUnavailable] = useState(false);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const selectedViewerRef = useRef<HTMLDivElement>(null);
 
   const selectedFileContent = fileResult?.content;
   const fileStartLine = fileResult?.startLine ?? 0;
 
   useEffect(() => {
-    if (!selectedFilePath) {
+    // Folder nodes carry a filePath too, but there is no source to read for a
+    // directory. Fetching it used to hit /api/file -> EISDIR -> 500, which
+    // counted toward the shared circuit breaker (3 failures -> 30s open).
+    if (!selectedFilePath || selectedIsFolder) {
       setFileResult(null);
       setSourceUnavailable(false);
+      setLoadError(null);
+      setIsLoadingFile(false);
       return;
     }
 
@@ -351,6 +359,7 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
     setIsLoadingFile(true);
     setFileResult(null);
     setSourceUnavailable(false);
+    setLoadError(null);
 
     // Determine read range: full file for File nodes, buffered for symbols.
     // Graph node lines are 0-based (#2377); /api/file ranges are 0-indexed.
@@ -375,6 +384,9 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
           setSourceUnavailable(
             error instanceof BackendError && error.code === 'source_unavailable',
           );
+          // Surface the real reason instead of pretending the file has no
+          // content (e.g. the shared circuit breaker is open for 30s).
+          setLoadError(error instanceof Error ? error.message : String(error));
           setIsLoadingFile(false);
         }
       });
@@ -387,6 +399,8 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
     selectedNode?.properties?.startLine,
     selectedNode?.properties?.endLine,
     selectedIsFile,
+    selectedIsFolder,
+    reloadTick,
     projectName,
     currentRepo,
   ]);
@@ -568,9 +582,21 @@ export const CodeReferencesPanel = ({ onFocusNode }: CodeReferencesPanelProps) =
                 <div className="px-3 py-3 text-sm text-text-muted">
                   {sourceUnavailable
                     ? t('graph:codePanel.sourceUnavailable')
-                    : selectedIsFile
-                      ? t('graph:codePanel.codeNotAvailable', { path: selectedFilePath })
-                      : t('graph:codePanel.selectFile')}
+                    : loadError
+                      ? t('graph:codePanel.loadFailed', { message: loadError })
+                      : selectedIsFolder
+                        ? t('graph:codePanel.folderHint')
+                        : selectedIsFile
+                          ? t('graph:codePanel.codeNotAvailable', { path: selectedFilePath })
+                          : t('graph:codePanel.selectFile')}
+                  {loadError && (
+                    <button
+                      onClick={() => setReloadTick((n) => n + 1)}
+                      className="ml-2 cursor-pointer rounded border border-border-subtle px-2 py-0.5 text-xs text-text-secondary transition-colors hover:bg-hover hover:text-text-primary"
+                    >
+                      {t('graph:codePanel.retry')}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

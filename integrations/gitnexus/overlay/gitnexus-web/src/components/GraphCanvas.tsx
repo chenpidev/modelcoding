@@ -10,8 +10,6 @@ import {
   Lightbulb,
   LightbulbOff,
   Network,
-  GitBranch,
-  Target,
   Layers,
 } from '@/lib/lucide-icons';
 import { useSigma } from '../hooks/useSigma';
@@ -330,32 +328,6 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
         >
           <Network className="h-3.5 w-3.5" />
           {t('canvas.viewModes.force')}
-        </button>
-        <button
-          role="tab"
-          aria-selected={graphViewMode === 'tree'}
-          onClick={() => handleViewModeChange('tree')}
-          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-            graphViewMode === 'tree'
-              ? 'bg-accent text-white'
-              : 'text-text-secondary hover:bg-hover hover:text-text-primary'
-          }`}
-        >
-          <GitBranch className="h-3.5 w-3.5" />
-          {t('canvas.viewModes.tree')}
-        </button>
-        <button
-          role="tab"
-          aria-selected={graphViewMode === 'circles'}
-          onClick={() => handleViewModeChange('circles')}
-          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-            graphViewMode === 'circles'
-              ? 'bg-accent text-white'
-              : 'text-text-secondary hover:bg-hover hover:text-text-primary'
-          }`}
-        >
-          <Target className="h-3.5 w-3.5" />
-          {t('canvas.viewModes.circles')}
         </button>
         <button
           role="tab"

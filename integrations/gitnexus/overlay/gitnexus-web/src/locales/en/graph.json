@@ -114,7 +114,10 @@
     "lines_one": "{{count}} line",
     "lines_other": "{{count}} lines",
     "codeNotAvailable": "Code not available in memory for {{path}}",
-    "sourceUnavailable": "Full source is unavailable for this index."
+    "sourceUnavailable": "Full source is unavailable for this index.",
+    "folderHint": "This is a folder — expand it in the file tree and pick a file to view its source.",
+    "loadFailed": "Failed to load source: {{message}}",
+    "retry": "Retry"
   },
   "canvas": {
     "viewModes": {

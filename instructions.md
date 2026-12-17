@@ -189,6 +189,10 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（第五轮）**：① 视图精简为两个：「追溯链」（默认）+「力导向图」，隐藏 顺序布局 / 径向布局 页签。
+  ② 修「点文件夹 → 代码检查器显示内存中没有代码内容」：Folder 节点不再调 `/api/file`（显示文件夹提示）；
+  `/api/file` 对目录返回 400（原先 `fs.readFile` 抛 EISDIR → 500）；前端连续 3 次 500 会打开共享熔断器 30s，
+  熔断期间所有请求被拦截、CodeReferencesPanel 吞掉错误只显示 codeNotAvailable —— 现在显示真实错误 + 「重试」。
 - **2026-12-17（域名 + 许可）**：`modelcoding.cn` 与 `www` 的 A 记录指到 `175.178.162.35`；签发域名证书（`/etc/letsencrypt/live/modelcoding.cn/`，90 天）；
   nginx 加 443 域名 SNI server 块（IP 的 default_server + IP 证书保留 → IP 访问不受影响）；新增根 `LICENSE`（PolyForm Noncommercial 1.0.0）
   与 `NOTICE`（上游署名、修改版声明、非商业范围）；README 加「许可与来源」与「许可与使用范围」。
