@@ -70,7 +70,9 @@ jobs:
             https://github.com/abhigyanpatwari/GitNexus/archive/96ba9a4.tar.gz
           mkdir -p third_party/GitNexus
           tar -xzf /tmp/gitnexus.tar.gz -C /tmp
-          cp -a /tmp/GitNexus-96ba9a4/. third_party/GitNexus/
+          GNX_SRC=$(ls -d /tmp/GitNexus-* | head -n 1)
+          echo "source: $GNX_SRC"
+          cp -a "$GNX_SRC"/. third_party/GitNexus/
 
       - name: 应用 overlay（模型追溯层 + ModelCoding 外壳）
         run: cp -a integrations/gitnexus/overlay/. third_party/GitNexus/
