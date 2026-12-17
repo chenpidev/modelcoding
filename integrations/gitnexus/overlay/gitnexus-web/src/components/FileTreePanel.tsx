@@ -268,9 +268,9 @@ const STAGE_TABS: StageTabDef[] = [
   },
   {
     key: 'code',
-    label: '代码',
-    title: '代码（工件 / 被调函数）',
-    hint: 'out/judge/GOLDEN/impl.py · 实现函数',
+    label: 'LLM生成代码',
+    title: 'LLM 生成代码（工件 / 被调函数）',
+    hint: 'out/judge/GOLDEN/impl.py · LLM 生成的实现',
     filePath: 'out/judge/GOLDEN/impl.py',
     labels: ['Artifact', 'Function'],
   },

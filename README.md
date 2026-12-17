@@ -40,17 +40,22 @@
 
 ## 在线体验：点开能看什么
 
-打开 <https://175.178.162.35/> → 登录（演示账号 `admin` / 密码 `123456`）→ 点仓库 `modelcoding` → 自动进入「追溯链」视图。
+打开 <https://175.178.162.35/> → 登录（演示账号 `admin` / 密码 `123456`）→ 自动进入 `modelcoding` 示例的「追溯链」视图。
+地址栏保持干净：`https://175.178.162.35/`（不会带 project / repo / server 参数）。
 
 1. **一条链**：左→右为 **需求 → 约束 → 判据 → 工件 → 被调函数**（场景挂在各自需求下方，同一列）。
    节点配色：需求蓝、约束琥珀、判据绿、工件紫、场景玫红。
 2. **点节点看源码**：点任意节点，代码检查器会打开对应文件并高亮定义行区间
-   （需求/约束 → `model/RoomBooking.sysml`；判据 → `out/oracles/room_booking.py`；工件 → `out/judge/GOLDEN/impl.py`）。
-3. **左侧「环节」页签**：`SysML v2 模型 / 判据 / 场景 / 代码` —— 按链条的每个阶段列出文件和节点（带行号），
+   （需求/约束 → `model/RoomBooking.sysml`；判据 → `out/oracles/room_booking.py`；场景 → `out/scenarios/room_booking.json` 对应条目的行；
+   工件/函数 → `out/judge/GOLDEN/impl.py`）。
+3. **左侧「环节」页签**：`SysML v2 模型 / 判据 / 场景 / LLM生成代码` —— 按链条的每个阶段列出文件和节点（带行号），
    点条目直达源码；也可以「查看完整文件」。见 [截图](docs/assets/modelcoding-stages.png)。
+   「LLM生成代码」是模型驱动生成的实现（`out/judge/GOLDEN/impl.py`）。
 4. **ModelCoding AI**（右上角）：问它「需求 R1_Duration 对应哪个判据函数？」它会查图、读文件，给出带行号引用的回答，
    并自动把引用打开到侧边代码区。见 [截图](docs/assets/modelcoding-chat.png)。
 5. **其它视图**：顶部还能切到 力导向图 / 顺序布局 / 径向布局 看完整代码图（含全部代码与文档）。
+6. **只用官方示例**：不支持导入其他 GitHub 仓库（导入 / 分析入口已移除，界面只展示官方示例白名单 `modelcoding`）；
+   以后加示例：把示例名加进 `gitnexus-web/src/services/backend-client.ts` 的 `OFFICIAL_EXAMPLE_NAMES`。
 
 > 在线站带一层前端登录门禁（`admin` / `123456`，仅演示用途）；本地起服务没有这层门禁。
 
@@ -104,7 +109,7 @@ E3 元素级 4/4、工件级 4/4；E3b 判据 5→6、场景 11→13。细节见
 
 ```powershell
 .\integrations\gitnexus\run.ps1        # 启动（默认 4747；首次会自动给本仓库建索引）
-# 浏览器打开 http://localhost:4747 → 选 modelcoding → 自动进入「追溯链」
+# 浏览器打开 http://localhost:4747 → 自动进入「追溯链」（只有一个官方示例时；多个示例会先出现选择页）
 ```
 
 - 模型 / 判据 / 场景改了：重新跑 `tools/run_pipeline.py`，**刷新页面即生效**（模型层每次请求现读 `out/trace_graph.json`）。

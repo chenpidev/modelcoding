@@ -148,16 +148,12 @@ const AppContent = () => {
       setGraphMode(built.graphMode);
       setChatOnlyNodeCount(built.graphMode === 'chatOnly' ? built.nodeCount : null);
 
-      // Persist the active project in the URL for bookmarkability and F5 refresh resilience.
-      // `repo` carries the server-resolved path identity (never the request-side
-      // string) so a refresh restores this exact repo even when duplicate display
-      // names exist (#2419); `project` stays as the readable display name.
-      const urlObj = new URL(window.location.href);
-      urlObj.searchParams.set('project', projectName);
-      if (repoPath) {
-        urlObj.searchParams.set('repo', repoPath);
+      // Keep the address bar clean: no project/repo/server query params.
+      // A reload re-enters through the landing screen (single official example
+      // auto-connects), so bookmarks stay short: https://host/
+      if (window.location.search) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
       }
-      window.history.replaceState(null, '', urlObj.toString());
 
       // Transition directly to exploring view
       setViewMode('exploring');
@@ -345,12 +341,7 @@ const AppContent = () => {
           await handleServerConnect(result);
           setProgress(null);
           if (serverUrl) {
-            const base = normalizeServerUrl(serverUrl);
-            setServerBaseUrl(base);
-            // Add ?server= so F5 reconnects to this server
-            const url = new URL(window.location.href);
-            url.searchParams.set('server', base);
-            window.history.replaceState(null, '', url.toString());
+            setServerBaseUrl(normalizeServerUrl(serverUrl));
           }
         }}
       />

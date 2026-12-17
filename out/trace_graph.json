@@ -180,7 +180,9 @@
       "name": "R1_Duration_at_open",
       "derived_from": "<= 下界取等",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R1_Duration"
+      "target": "RoomBooking::R1_Duration",
+      "startLine": 2,
+      "endLine": 13
     },
     {
       "id": "scen:R1_Duration_below_open",
@@ -188,7 +190,9 @@
       "name": "R1_Duration_below_open",
       "derived_from": "<= 下界减 1",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R1_Duration"
+      "target": "RoomBooking::R1_Duration",
+      "startLine": 15,
+      "endLine": 26
     },
     {
       "id": "scen:R1_Duration_at_close",
@@ -196,7 +200,9 @@
       "name": "R1_Duration_at_close",
       "derived_from": "<= 上界取等",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R1_Duration"
+      "target": "RoomBooking::R1_Duration",
+      "startLine": 28,
+      "endLine": 39
     },
     {
       "id": "scen:R1_Duration_above_close",
@@ -204,7 +210,9 @@
       "name": "R1_Duration_above_close",
       "derived_from": "<= 上界加 1",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R1_Duration"
+      "target": "RoomBooking::R1_Duration",
+      "startLine": 41,
+      "endLine": 52
     },
     {
       "id": "scen:R2_NoOverlap_touch",
@@ -212,7 +220,9 @@
       "name": "R2_NoOverlap_touch",
       "derived_from": "<= 相邻取等",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R2_NoOverlap"
+      "target": "RoomBooking::R2_NoOverlap",
+      "startLine": 54,
+      "endLine": 71
     },
     {
       "id": "scen:R2_NoOverlap_overlap",
@@ -220,7 +230,9 @@
       "name": "R2_NoOverlap_overlap",
       "derived_from": "<= 真重叠",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R2_NoOverlap"
+      "target": "RoomBooking::R2_NoOverlap",
+      "startLine": 73,
+      "endLine": 90
     },
     {
       "id": "scen:R3_FieldOrder_zero",
@@ -228,7 +240,9 @@
       "name": "R3_FieldOrder_zero",
       "derived_from": "< 取等（零长）",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R3_FieldOrder"
+      "target": "RoomBooking::R3_FieldOrder",
+      "startLine": 92,
+      "endLine": 103
     },
     {
       "id": "scen:R3_FieldOrder_inverted",
@@ -236,7 +250,9 @@
       "name": "R3_FieldOrder_inverted",
       "derived_from": "< 倒置",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R3_FieldOrder"
+      "target": "RoomBooking::R3_FieldOrder",
+      "startLine": 105,
+      "endLine": 116
     },
     {
       "id": "scen:R5_Granularity_exact",
@@ -244,7 +260,9 @@
       "name": "R5_Granularity_exact",
       "derived_from": ">= 15 取等",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R5_Granularity"
+      "target": "RoomBooking::R5_Granularity",
+      "startLine": 118,
+      "endLine": 129
     },
     {
       "id": "scen:R5_Granularity_below",
@@ -252,7 +270,9 @@
       "name": "R5_Granularity_below",
       "derived_from": ">= 15 减 1",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R5_Granularity"
+      "target": "RoomBooking::R5_Granularity",
+      "startLine": 131,
+      "endLine": 142
     },
     {
       "id": "scen:R4_release_rebook",
@@ -260,7 +280,9 @@
       "name": "R4_release_rebook",
       "derived_from": "取消后同段可重订",
       "filePath": "out/scenarios/room_booking.json",
-      "target": "RoomBooking::R4_Release"
+      "target": "RoomBooking::R4_Release",
+      "startLine": 144,
+      "endLine": 165
     },
     {
       "id": "fn:_new_id",

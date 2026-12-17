@@ -21,7 +21,6 @@ import {
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GraphNode } from 'gitnexus-shared';
-import { RepoAnalyzer } from './RepoAnalyzer';
 import { translateProgressMessage } from '../i18n/progress';
 import { clearAuthentication, isAuthenticated } from '../lib/auth-gate';
 import { formatBackendError } from '../i18n/error-messages';
@@ -70,7 +69,6 @@ export const Header = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [repoSearchQuery, setRepoSearchQuery] = useState('');
   const [isRepoDropdownOpen, setIsRepoDropdownOpen] = useState(false);
-  const [showAnalyzer, setShowAnalyzer] = useState(false);
   const [reanalyzing, setReanalyzing] = useState<string | null>(null); // repo identity being re-analyzed
   const [deleteError, setDeleteError] = useState<string | null>(null); // surfaced when a delete is rejected (e.g. origin-blocked 403)
   const [reanalyzeProgress, setReanalyzeProgress] = useState<JobProgress | null>(null);
@@ -111,7 +109,6 @@ export const Header = ({
       }
       if (repoDropdownRef.current && !repoDropdownRef.current.contains(e.target as Node)) {
         setIsRepoDropdownOpen(false);
-        setShowAnalyzer(false);
         setRepoSearchQuery('');
       }
     };
@@ -190,7 +187,6 @@ export const Header = ({
               onClick={() => {
                 const nextOpen = !isRepoDropdownOpen;
                 setIsRepoDropdownOpen(nextOpen);
-                setShowAnalyzer(false);
                 if (!nextOpen) setRepoSearchQuery('');
               }}
               className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-all ${
@@ -208,20 +204,6 @@ export const Header = ({
 
             {isRepoDropdownOpen && (
               <div className="absolute top-full left-0 z-50 mt-1.5 flex max-h-[calc(100vh-4.5rem)] w-80 animate-slide-up flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface shadow-xl">
-                {showAnalyzer ? (
-                  <div className="scrollbar-thin overflow-y-auto p-4">
-                    <RepoAnalyzer
-                      variant="sheet"
-                      onComplete={(repoName) => {
-                        setShowAnalyzer(false);
-                        setIsRepoDropdownOpen(false);
-                        setRepoSearchQuery('');
-                        onAnalyzeComplete?.(repoName);
-                      }}
-                      onCancel={() => setShowAnalyzer(false)}
-                    />
-                  </div>
-                ) : (
                   <div className="flex min-h-0 flex-1 flex-col">
                     {/* Repo list */}
                     {availableRepos.length > 0 && (
@@ -430,31 +412,7 @@ export const Header = ({
                         </div>
                       </div>
                     )}
-
-                    {/* Analyze new */}
-                    <div
-                      className={
-                        availableRepos.length > 0 || reanalyzing
-                          ? 'border-t border-border-subtle'
-                          : ''
-                      }
-                    >
-                      <button
-                        onClick={() => {
-                          setRepoSearchQuery('');
-                          setShowAnalyzer(true);
-                        }}
-                        disabled={!!reanalyzing}
-                        className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" />
-                        <span className="text-sm text-text-secondary">
-                          {t('header:analyzeNew')}
-                        </span>
-                      </button>
-                    </div>
                   </div>
-                )}
               </div>
             )}
           </div>

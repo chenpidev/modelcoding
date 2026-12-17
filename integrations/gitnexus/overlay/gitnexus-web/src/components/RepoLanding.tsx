@@ -2,18 +2,15 @@
  * RepoLanding
  *
  * Unified landing screen shown when the backend is connected and at least one
- * repository is indexed. Displays pre-indexed repos as selectable cards, plus
- * an "Analyze a New Repository" section powered by RepoAnalyzer.
+ * repository is indexed. Displays the official example(s) as selectable cards.
  *
  * Rendering context:
  *   DropZone (Crossfade, phase="landing")
  *     └─ RepoLanding
  *          ├─ RepoCard (× N)
- *          └─ RepoAnalyzer (variant="onboarding")
  */
 
 import { Sparkles, ArrowRight, GitBranch, FileCode, Layers } from '@/lib/lucide-icons';
-import { RepoAnalyzer } from './RepoAnalyzer';
 import { repoIdentity, type BackendRepo } from '../services/backend-client';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -92,10 +89,9 @@ function RepoCard({ repo, onClick }: { repo: BackendRepo; onClick: () => void })
 interface RepoLandingProps {
   repos: BackendRepo[];
   onSelectRepo: (repoName: string) => void;
-  onAnalyzeComplete: (repoName: string) => void;
 }
 
-export const RepoLanding = ({ repos, onSelectRepo, onAnalyzeComplete }: RepoLandingProps) => {
+export const RepoLanding = ({ repos, onSelectRepo }: RepoLandingProps) => {
   const { t } = useTranslation('onboarding');
 
   return (
@@ -125,6 +121,11 @@ export const RepoLanding = ({ repos, onSelectRepo, onAnalyzeComplete }: RepoLand
 
       {/* Repo list */}
       <div className="relative mb-5 space-y-2">
+        {repos.length === 0 && (
+          <p className="rounded-xl border border-border-subtle bg-elevated px-4 py-6 text-center text-sm text-text-muted">
+            还没有已索引的官方示例。
+          </p>
+        )}
         {repos.map((repo) => (
           <RepoCard
             key={repoIdentity(repo)}
@@ -132,20 +133,6 @@ export const RepoLanding = ({ repos, onSelectRepo, onAnalyzeComplete }: RepoLand
             onClick={() => onSelectRepo(repoIdentity(repo))}
           />
         ))}
-      </div>
-
-      {/* Divider */}
-      <div className="mb-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-border-subtle" />
-        <span className="text-[11px] tracking-widest text-text-muted uppercase">
-          {t('landing.orAnalyzeNew')}
-        </span>
-        <div className="h-px flex-1 bg-border-subtle" />
-      </div>
-
-      {/* Analyzer form */}
-      <div className="relative">
-        <RepoAnalyzer variant="onboarding" onComplete={onAnalyzeComplete} />
       </div>
 
       {/* Footer hint */}

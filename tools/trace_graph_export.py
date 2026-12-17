@@ -80,10 +80,31 @@ def parse_sysml_defs():
     return defs
 
 
+def parse_scenario_ranges():
+    """从 out/scenarios/room_booking.json 定位每个场景对象的行范围（0 基，对齐 GitNexus 约定）。"""
+    p = os.path.join(ROOT, "out", "scenarios", "room_booking.json")
+    lines = open(p, encoding="utf-8").read().split("\n")
+    out = {}
+    for i, line in enumerate(lines):
+        m = re.search(r'"id":\s*"([^"]+)"', line)
+        if not m:
+            continue
+        depth = 0
+        end = i
+        for j in range(i, len(lines)):
+            depth += lines[j].count("{") - lines[j].count("}")
+            if depth < 0:
+                end = j
+                break
+        out[m.group(1)] = {"startLine": i, "endLine": end}
+    return out
+
+
 def main():
     ir = load_json(os.path.join("out", "ir", "room_booking.ir.json"))
     reg = load_json(os.path.join("out", "trace_registry.json"))
     scen = load_json(os.path.join("out", "scenarios", "room_booking.json"))
+    scen_lines = parse_scenario_ranges()
     manifest = load_manifest()
     impl_funcs, impl_calls = parse_functions(os.path.join("out", "judge", "GOLDEN", "impl.py"))
     oracle_funcs, _ = parse_functions(os.path.join("out", "oracles", "room_booking.py"))
@@ -140,8 +161,10 @@ def main():
 
     # 场景（target 指向需求元素）
     for s in scen:
+        d = scen_lines.get(s["id"], {})
         node("scen:" + s["id"], "scenario", name=s["id"], derived_from=s.get("derived_from", ""),
-             filePath="out/scenarios/room_booking.json", target=s.get("target", ""))
+             filePath="out/scenarios/room_booking.json", target=s.get("target", ""),
+             startLine=d.get("startLine"), endLine=d.get("endLine"))
         tgt = s["target"].split("::")[-1]
         edge("req:" + tgt, "scen:" + s["id"], "has_scenario")
 

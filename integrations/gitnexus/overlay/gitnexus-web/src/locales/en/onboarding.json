@@ -35,11 +35,11 @@
     "footer": "Public repos only · Cloned locally by the server · No data leaves your machine"
   },
   "landing": {
-    "chooseRepository": "Choose a repository",
-    "description": "Select an indexed repository to explore, or analyze a new one.",
+    "chooseRepository": "Choose an example",
+    "description": "Pick an official example to explore.",
     "indexed": "Indexed {{time}}",
     "orAnalyzeNew": "or analyze new",
-    "footer": "Public & private repos · Cloned locally by the server · No data leaves your machine",
+    "footer": "Official examples · more coming soon",
     "time": {
       "justNow": "just now",
       "minutesAgo": "{{count}}m ago",

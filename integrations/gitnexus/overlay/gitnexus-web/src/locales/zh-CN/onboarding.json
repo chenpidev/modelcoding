@@ -35,11 +35,11 @@
     "footer": "仅支持公开仓库 · 服务器本地克隆 · 数据不会离开你的机器"
   },
   "landing": {
-    "chooseRepository": "选择仓库",
-    "description": "选择一个已索引仓库开始探索，或分析一个新仓库。",
+    "chooseRepository": "选择示例",
+    "description": "选择一个官方示例开始探索。",
     "indexed": "索引于 {{time}}",
     "orAnalyzeNew": "或分析新仓库",
-    "footer": "支持公开与私有仓库 · 服务器本地克隆 · 数据不会离开你的机器",
+    "footer": "官方示例 · 后续会加入更多示例",
     "time": {
       "justNow": "刚刚",
       "minutesAgo": "{{count}} 分钟前",

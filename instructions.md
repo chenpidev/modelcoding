@@ -189,6 +189,11 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（第四轮）**：① 地址栏去参数：连接后不再写 `project/repo/server`，并清掉 search 参数；单示例自动进入（`DropZone`），
+  多示例才出选择页。② 场景可定位：`trace_graph_export.py` 新增 `parse_scenario_ranges()` 算 `out/scenarios/room_booking.json`
+  行范围（0 基），`model-layer.ts` 把 `startLine/endLine` 透传给 Scenario 节点 → 点场景高亮对应条目。
+  ③ 左侧「代码」环节改名「LLM生成代码」。④ 删掉其他仓库导入：删除 `RepoAnalyzer.tsx` / `AnalyzeOnboarding.tsx`，
+  去掉 landing 与 Header 的「分析新仓库」入口；`backend-client.fetchRepos` 只返回 `OFFICIAL_EXAMPLE_NAMES = ['modelcoding']` 的官方示例。
 - **2026-12-17（登录门禁）**：去掉 nginx Basic Auth，仿 spacetaskscheduler 改成**前端登录页**（`admin` / `123456`，`sessionStorage`）；
   仅线上启用：systemd `Environment=MODELCODING_AUTH=1` → `/api/app-config` → `AuthGate` 显示 `LoginGate`；本地 `run.ps1` 不设 → 无门禁；
   Header 加「退出登录」。新增 `gitnexus-web/src/lib/auth-gate.ts`、`components/{AuthGate,LoginGate}.tsx`，改 `App.tsx` / `Header.tsx` / `api.ts`。

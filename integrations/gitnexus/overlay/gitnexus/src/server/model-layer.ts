@@ -134,6 +134,8 @@ export const loadModelLayer = (repoPath: string): ModelLayer | null => {
         properties: {
           name,
           filePath: String(tn.filePath ?? 'out/scenarios/room_booking.json'),
+          startLine: numOrUndef(tn.startLine),
+          endLine: numOrUndef(tn.endLine),
           target: String(tn.target ?? ''),
           derived_from: String(tn.derived_from ?? ''),
           layer: 'model',
