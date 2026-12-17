@@ -16,6 +16,7 @@ export interface SigmaNodeAttributes {
   startLine?: number;
   endLine?: number;
   hidden?: boolean;
+  forceLabel?: boolean;
   zIndex?: number;
   highlighted?: boolean;
   mass?: number; // ForceAtlas2 mass - higher = more repulsion
@@ -543,7 +544,8 @@ export const knowledgeGraphToCirclesGraphology = (
  * Keeps only the model layer (Requirement / Constraint / Oracle / Scenario) plus
  * the artifacts and functions they bind / call, and lays them out in columns:
  *
- *   Scenario ← Requirement → Constraint → Oracle → Artifact → called Function
+ *   Requirement → Constraint → Oracle → Artifact → called Function
+ *   (scenarios hang below the requirement they belong to, same left column)
  *
  * The rest of the code graph is left out of this view — switch to the other
  * layouts to explore it. Positions are static; no force layout is run.
@@ -573,7 +575,7 @@ export const knowledgeGraphToTraceGraphology = (
   fnIds.forEach((id) => keep.add(id));
   if (keep.size === 0) return graph;
 
-  const XS = -260, XR = 0, XC = 250, XO = 500, XA = 750, XF = 1000, ROW = 170;
+  const XR = 0, XC = 250, XO = 500, XA = 750, XF = 1000, ROW = 120;
   const pos = new Map<string, { x: number; y: number }>();
   const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
 
@@ -639,7 +641,8 @@ export const knowledgeGraphToTraceGraphology = (
     pos.set(id, { x: XF, y: avg(fnAcc.get(id) ?? [0]) });
   });
 
-  // Scenarios hang left of their requirement (HAS_SCENARIO: Requirement → Scenario).
+  // Scenarios hang below their requirement, in the same (leftmost) column,
+  // so the chain still reads left → right starting from the requirement.
   const scenByReq = new Map<string, string[]>();
   for (const rel of knowledgeGraph.relationships) {
     if (rel.type !== 'HAS_SCENARIO' || !keep.has(rel.targetId) || !reqY.has(rel.sourceId)) continue;
@@ -650,7 +653,7 @@ export const knowledgeGraphToTraceGraphology = (
   scenByReq.forEach((ids, reqId) => {
     const baseY = reqY.get(reqId) ?? 0;
     ids.forEach((id, k) => {
-      pos.set(id, { x: XS, y: baseY + (k - (ids.length - 1) / 2) * 46 });
+      pos.set(id, { x: XR, y: baseY - 24 - k * 22 });
     });
   });
 
@@ -687,9 +690,35 @@ export const knowledgeGraphToTraceGraphology = (
       startLine: node.properties.startLine,
       endLine: node.properties.endLine,
       hidden: false,
+      // Trace nodes all carry meaningful labels (scenario names included) —
+      // force them visible so label density heuristics do not drop them.
+      forceLabel: true,
       mass: 1,
     });
   }
+
+  // Hidden padding nodes: sigma fits the whole graph extent to the viewport, so
+  // these leave breathing room for the top view tabs / bottom legend / labels.
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pos.forEach(({ x, y }) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  });
+  const padMidX = (minX + maxX) / 2;
+  const padMidY = (minY + maxY) / 2;
+  [
+    [minX - 110, padMidY],
+    [maxX + 120, padMidY],
+    [padMidX, maxY + 110],
+    [padMidX, minY - 120],
+  ].forEach(([x, y], i) => {
+    graph.addNode(`__trace_pad_${i}`, {
+      x, y, size: 1, color: '#000000', label: '', nodeType: 'Spacer' as any,
+      filePath: '', hidden: true, mass: 1,
+    });
+  });
 
   for (const rel of knowledgeGraph.relationships) {
     if (!keep.has(rel.sourceId) || !keep.has(rel.targetId)) continue;

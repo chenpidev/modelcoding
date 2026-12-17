@@ -379,16 +379,17 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
             ['#f59e0b', '约束'],
             ['#10b981', '判据'],
             ['#a78bfa', '工件'],
-            ['#f43f5e', '场景'],
             ['#10b981', '调用函数'],
-          ].map(([color, label]) => (
+            ['#f43f5e', '场景'],
+          ].map(([color, label], i) => (
             <span key={label} className="flex items-center gap-1">
               <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
               {label}
+              {i < 4 && <span className="text-text-muted">→</span>}
             </span>
           ))}
           <span className="text-text-muted">·</span>
-          <span className="text-text-muted">点击节点查看源码 · 其它节点见左侧「过滤器」</span>
+          <span className="text-text-muted">场景挂在需求下方 · 点击节点查看源码 · 左侧「环节」可按阶段看源码</span>
         </div>
       )}
 

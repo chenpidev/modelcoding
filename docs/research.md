@@ -223,7 +223,7 @@ R5_Granularity┘
   `CALLS`（`book_room → _new_id`）不重造，直接用索引结果。
 - **接入点**：`/api/graph` 的 JSON 与 NDJSON 流式返回都合并模型层（每次请求现读，改模型后刷新页面即生效，不用重索引）。
 - **前端**：`NODE_COLORS / NODE_SIZES / FILTERABLE_LABELS / EDGE_INFO` 加新类型（沿用 GitNexus 调色板）；
-  新增「追溯链」视图 `knowledgeGraphToTraceGraphology`（需求→约束→判据→工件→被调函数，场景在左；带图例），有模型层的仓库默认进这个视图。
+  新增「追溯链」视图 `knowledgeGraphToTraceGraphology`（需求→约束→判据→工件→被调函数，场景挂在需求下方；带图例），有模型层的仓库默认进这个视图。
 - **点节点看源码**：沿用 GitNexus 的 `CodeReferencesPanel`——需求/约束 → `model/RoomBooking.sysml` 行区间；判据 → 判据函数；工件 → `GOLDEN/impl.py`。
 - **边界**：模型层只在 `/api/graph` 叠加，不写进 `.gitnexus` 图库 → CLI / MCP / Cypher 看不到模型层（要进库需改 ingestion + DB schema）。
 - **放弃上一版自研 `viewer/`**：功能被 GitNexus 界面覆盖（配色/代码检查/文件树/搜索/布局），不再维护两套 UI。

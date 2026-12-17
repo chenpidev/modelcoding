@@ -58,10 +58,12 @@ model/RoomBooking.sysml                 唯一输入（5 需求 / 5 约束）
 浏览器打开 <http://localhost:4747> → 选 `modelcoding` → 自动进入「追溯链」视图
 （顶部可切回 力导向图 / 顺序布局 / 径向布局 看完整代码图）。
 
-- 左→右：**场景 ← 需求 → 约束 → 判据 → 工件 → 被调函数**；节点配色沿用上游调色板
+- 左→右：**需求 → 约束 → 判据 → 工件 → 被调函数**（场景挂在各自需求下方，同一列）；节点配色沿用上游调色板
   （需求蓝 / 约束琥珀 / 判据绿 / 工件紫 / 场景玫红）。界面外壳为 ModelCoding（基于 GitNexus 1.6.12 改造，见 `third_party/README.md`）。
-- **点任意节点 → 右侧代码检查器打开对应源码**：需求/约束 → `model/RoomBooking.sysml` 定义行；
-  判据 → `out/oracles/room_booking.py`；工件 → `out/judge/GOLDEN/impl.py`。见 [截图](docs/assets/gitnexus-node-code.png)。
+- **点任意节点 → 代码检查器打开对应源码并定位到行**：需求/约束 → `model/RoomBooking.sysml`；
+  判据 → `out/oracles/room_booking.py`；工件 → `out/judge/GOLDEN/impl.py`。长行自动换行，不再被裁切。见 [截图](docs/assets/gitnexus-node-code.png)。
+- 左侧「浏览器」上方新增**环节**页签：**SysML v2 模型 / 判据 / 场景 / 代码** —— 按追溯链的每个阶段列出对应节点与文件，
+  点条目即可看源码（不用先在图上找节点）。见 [截图](docs/assets/modelcoding-stages.png)。
 - 左侧「过滤器」可开关 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与
   `Has constraint / Compiled to / Verifies / Binds / Has scenario` 边；顶部搜索可搜模型节点（`R1_Duration`、`oracle_R5`…）。
 - 代码之间的关系（`CALLS` 等）**直接复用 GitNexus 的索引**；模型层由 `out/trace_graph.json` 叠加。

@@ -228,6 +228,63 @@ interface FileTreePanelProps {
   onFocusNode: (nodeId: string) => void;
 }
 
+type StageTab = 'model' | 'oracle' | 'scenario' | 'code';
+
+interface StageTabDef {
+  key: StageTab;
+  label: string;
+  title: string;
+  hint: string;
+  filePath: string;
+  labels: string[];
+}
+
+// 追溯链的「环节」：SysML v2 模型 → 判据 → 场景 → 代码（工件 / 被调函数）。
+// 点条目即可在代码检查器中打开对应源码并定位到行。
+const STAGE_TABS: StageTabDef[] = [
+  {
+    key: 'model',
+    label: 'SysML v2 模型',
+    title: 'SysML v2 模型',
+    hint: 'model/RoomBooking.sysml · 需求 / 约束定义',
+    filePath: 'model/RoomBooking.sysml',
+    labels: ['Requirement', 'Constraint'],
+  },
+  {
+    key: 'oracle',
+    label: '判据',
+    title: '判据（oracle）',
+    hint: 'out/oracles/room_booking.py · oracle_* 函数',
+    filePath: 'out/oracles/room_booking.py',
+    labels: ['Oracle'],
+  },
+  {
+    key: 'scenario',
+    label: '场景',
+    title: '场景',
+    hint: 'out/scenarios/room_booking.json · 场景数据',
+    filePath: 'out/scenarios/room_booking.json',
+    labels: ['Scenario'],
+  },
+  {
+    key: 'code',
+    label: '代码',
+    title: '代码（工件 / 被调函数）',
+    hint: 'out/judge/GOLDEN/impl.py · 实现函数',
+    filePath: 'out/judge/GOLDEN/impl.py',
+    labels: ['Artifact', 'Function'],
+  },
+];
+
+const STAGE_KIND_LABEL: Record<string, string> = {
+  Requirement: '需求',
+  Constraint: '约束',
+  Oracle: '判据',
+  Scenario: '场景',
+  Artifact: '工件',
+  Function: '函数',
+};
+
 export const FileTreePanel = ({ onFocusNode }: FileTreePanelProps) => {
   const { t } = useTranslation(['common', 'graph']);
   const {
@@ -247,12 +304,54 @@ export const FileTreePanel = ({ onFocusNode }: FileTreePanelProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState<'files' | 'filters'>('files');
+  const [stageTab, setStageTab] = useState<StageTab | null>(null);
 
   // Build file tree from graph
   const fileTree = useMemo(() => {
     if (!graph) return [];
     return buildFileTree(graph.nodes);
   }, [graph]);
+
+  // 「环节」列表：把该阶段的模型/判据/场景/代码节点列出来，点一下就能看源码。
+  const stageData = useMemo(() => {
+    if (!graph || !stageTab) return null;
+    const def = STAGE_TABS.find((t) => t.key === stageTab)!;
+    const all = graph.nodes;
+    const byLine = (a: GraphNode, b: GraphNode) =>
+      (a.properties.startLine ?? 0) - (b.properties.startLine ?? 0) ||
+      String(a.properties.name).localeCompare(String(b.properties.name));
+    let items = all.filter((n) => def.labels.includes(n.label));
+    if (stageTab === 'code') {
+      // Only the trace's own artifacts and the functions they call — not every
+      // Function in the repo (those belong to the full code graph view).
+      const artifactIds = new Set(all.filter((n) => n.label === 'Artifact').map((n) => n.id));
+      const calledFnIds = new Set(
+        graph.relationships
+          .filter((r) => r.type === 'CALLS' && artifactIds.has(r.sourceId))
+          .map((r) => r.targetId),
+      );
+      items = all.filter(
+        (n) => n.label === 'Artifact' || (n.label === 'Function' && calledFnIds.has(n.id)),
+      );
+    }
+    if (stageTab === 'scenario') {
+      items = [...items].sort(
+        (a, b) =>
+          String(a.properties.target ?? '').localeCompare(String(b.properties.target ?? '')) ||
+          String(a.properties.name).localeCompare(String(b.properties.name)),
+      );
+    } else if (stageTab === 'code') {
+      items = [...items].sort((a, b) =>
+        a.label === b.label ? byLine(a, b) : a.label === 'Artifact' ? -1 : 1,
+      );
+    } else {
+      items = [...items].sort(byLine);
+    }
+    const fileNode = all.find(
+      (n) => n.label === 'File' && n.properties.filePath === def.filePath,
+    );
+    return { def, items, fileNode };
+  }, [graph, stageTab]);
 
   // Auto-expand first level on initial load
   useEffect(() => {
@@ -314,6 +413,15 @@ export const FileTreePanel = ({ onFocusNode }: FileTreePanelProps) => {
     [setSelectedNode, openCodePanel, onFocusNode, selectedNode],
   );
 
+  const openGraphNode = useCallback(
+    (node: GraphNode) => {
+      setSelectedNode(node);
+      openCodePanel();
+      onFocusNode(node.id);
+    },
+    [setSelectedNode, openCodePanel, onFocusNode],
+  );
+
   const selectedPath = selectedNode?.properties.filePath || null;
 
   if (isCollapsed) {
@@ -352,7 +460,7 @@ export const FileTreePanel = ({ onFocusNode }: FileTreePanelProps) => {
   }
 
   return (
-    <div className="flex h-full w-64 animate-slide-in flex-col border-r border-border-subtle bg-surface">
+    <div className="flex h-full w-[340px] animate-slide-in flex-col border-r border-border-subtle bg-surface">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border-subtle px-3 py-2">
         <div className="flex items-center gap-1">
@@ -387,6 +495,104 @@ export const FileTreePanel = ({ onFocusNode }: FileTreePanelProps) => {
       </div>
 
       {activeTab === 'files' && (
+        <div className="flex flex-wrap items-center gap-1 border-b border-border-subtle px-2 py-1.5">
+          {STAGE_TABS.map((st) => (
+            <button
+              key={st.key}
+              onClick={() => setStageTab((prev) => (prev === st.key ? null : st.key))}
+              title={st.hint}
+              className={`rounded px-2 py-1 text-[11px] transition-colors ${
+                stageTab === st.key
+                  ? 'bg-accent/20 text-accent'
+                  : 'text-text-secondary hover:bg-hover hover:text-text-primary'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'files' && stageTab && stageData && (
+        <div className="scrollbar-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex items-center justify-between border-b border-border-subtle px-3 py-2">
+            <div>
+              <div className="text-[11px] font-semibold text-text-primary">{stageData.def.title}</div>
+              <div className="text-[10px] text-text-muted">{stageData.def.hint}</div>
+            </div>
+            <button
+              onClick={() => setStageTab(null)}
+              className="shrink-0 rounded px-2 py-1 text-[11px] text-text-muted hover:bg-hover hover:text-text-primary"
+            >
+              返回文件树
+            </button>
+          </div>
+
+          <div className="p-2">
+            {stageData.fileNode && (
+              <button
+                onClick={() => openGraphNode(stageData.fileNode!)}
+                className={`mb-2 flex w-full items-center gap-2 rounded border bg-elevated px-2.5 py-2 text-left transition-colors hover:border-accent/40 hover:bg-hover ${
+                  selectedNode?.id === stageData.fileNode.id
+                    ? 'border-accent/50 ring-1 ring-accent/30'
+                    : 'border-border-subtle'
+                }`}
+              >
+                <FileCode className="h-3.5 w-3.5 shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-mono text-[11px] text-text-primary">
+                    {stageData.def.filePath}
+                  </span>
+                  <span className="text-[10px] text-text-muted">查看完整文件</span>
+                </span>
+              </button>
+            )}
+
+            <div className="mb-1 flex items-center gap-1 px-1 text-[10px] text-text-muted">
+              <span>本环节节点</span>
+              <span>·</span>
+              <span>{stageData.items.length} 项</span>
+              <span className="ml-auto">点击可查看源码</span>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              {stageData.items.map((node) => {
+                const active = selectedNode?.id === node.id;
+                const start = node.properties.startLine;
+                const end = node.properties.endLine;
+                return (
+                  <button
+                    key={node.id}
+                    onClick={() => openGraphNode(node)}
+                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] transition-colors ${
+                      active
+                        ? 'bg-accent/15 text-accent'
+                        : 'text-text-secondary hover:bg-hover hover:text-text-primary'
+                    }`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: NODE_COLORS[node.label] || '#9ca3af' }}
+                    />
+                    <span className="shrink-0 text-[10px] text-text-muted">
+                      {STAGE_KIND_LABEL[node.label] ?? node.label}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-mono">{node.properties.name}</span>
+                    {typeof start === 'number' && (
+                      <span className="shrink-0 font-mono text-[10px] text-text-muted">
+                        L{start + 1}
+                        {typeof end === 'number' && end !== start ? `–${end + 1}` : ''}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'files' && !stageTab && (
         <>
           {/* Search */}
           <div className="border-b border-border-subtle px-3 py-2">

@@ -1214,9 +1214,14 @@ const AppStateProviderInner = ({ children }: { children: ReactNode }) => {
           setAgentError(message);
         }
       } finally {
+        // Flush a still-pending rAF update instead of just cancelling it: fast
+        // final answers (all text chunks + done arriving before the next frame)
+        // would otherwise be dropped and the reply would look "stuck".
         if (rafHandle != null) {
           cancelAnimationFrame(rafHandle);
           rafHandle = null;
+          pendingUpdate = false;
+          updateMessage();
         }
         chatStateRef.current = 'idle';
         setIsChatLoading(false);

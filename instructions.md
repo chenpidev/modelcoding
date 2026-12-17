@@ -165,7 +165,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
 - 统一追溯图：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边）。
-- **GitNexus 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→判据→工件→函数，场景在左），
+- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→判据→工件→函数，场景挂在需求下方），
   点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
@@ -187,6 +187,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（晚）**：追溯链布局把**需求放最左**（需求 → 约束 → 判据 → 工件 → 被调函数；场景挂需求下方）；左侧新增**环节页签**
+  （SysML v2 模型 / 判据 / 场景 / 代码，点条目直接看源码）；代码检查器长行自动换行（默认宽 620）；
+  修复 AI 回复偶发不显示（stream 结束时 pending rAF 被 cancel，最后一段没写进 state）。
 - **2026-12-17（下午）**：界面外壳改为 **ModelCoding**（Logo `MC`、页面标题、着陆/引导页、文案、AI system prompt；内部包名/存储键/接口不动）；
   精简 UI：去掉 GitHub 点星、页脚赞助、语言切换（固定简体中文）、帮助按钮、Cypher「查询」FAB、Embedding 状态，并删除 4 个不再引用的组件文件；
   右侧 AI 聊天接入 **MiniMax**（`MiniMax-M3`）：`/api/local-ai-settings` 从仓库根 `.env` 读 `MINIMAX_*`，`/api/anthropic-proxy` 同源转发绕开 CORS；

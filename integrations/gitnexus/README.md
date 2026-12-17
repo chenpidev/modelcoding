@@ -102,3 +102,25 @@
 - 右上角 `ModelCoding AI`：问“R1_Duration 对应哪条约束、判据、函数？”→ 正确回答 `WithinOpenHours → oracle_R1_Duration → book_room`，并给出文件行号引用；
   同时自动打开代码检查器展示相关 AI 引用。
 - 截图：`docs/assets/gitnexus-trace-view.png`、`docs/assets/gitnexus-node-code.png`、`docs/assets/modelcoding-chat.png`。
+
+
+## 2026-12-17（晚）：需求在最左 + 左侧「环节」页签 + 代码可读性
+
+- **布局顺序**：`graph-adapter.ts` 的追溯链改为 `需求 → 约束 → 判据 → 工件 → 被调函数`（最左是需求）；场景节点挂到各自需求
+  下方同列（`ROW=120`，场景步距 22），并加隐藏的 padding 节点给顶部视图切换 / 底部图例留白；场景加 `forceLabel` 保证名字不被
+  label 密度算法丢掉。图例顺序也改成带箭头的链条顺序。
+- **左侧「环节」页签**（`FileTreePanel.tsx`，侧栏加宽到 340px）：`SysML v2 模型 / 判据 / 场景 / 代码`，按追溯链阶段列出
+  文件入口 + 节点条目（带行号）；点条目 = 选中节点 + 打开代码检查器 + 定位。
+  - SysML v2 模型：`model/RoomBooking.sysml` 的 5 需求 + 5 约束
+  - 判据：`out/oracles/room_booking.py` 的 5 个 oracle
+  - 场景：`out/scenarios/room_booking.json` 的 11 个场景
+  - 代码：`out/judge/GOLDEN/impl.py` 的 2 工件 + 被调函数 `_new_id`（按 `Artifact --CALLS--> Function` 从全图里筛）
+- **代码查看**：`CodeReferencesPanel.tsx` 的代码主题加 `white-space: pre-wrap; word-break: break-word`（配合 `wrapLongLines`），
+  长 SysML 行不再被裁切；默认面板宽 560 → 620（旧默认 560 自动迁移）。
+- **AI 回复偶发丢失修复**（`hooks/useAppState.tsx`）：stream 的 `finally` 里原本直接 `cancelAnimationFrame` 掉最后一次
+  `scheduleMessageUpdate`，若最终回复的所有 chunk + done 在一个 rAF 内到达，答案就不会写进 state（看起来“卡在最后一步”）。
+  现在 finally 先把 pending 的 update flush 掉再收尾。
+
+验证：默认视图需求在最左、场景挂在需求下、5 列链条无裁切；「SysML v2 模型」→ `R1_Duration`（L165–172）→ 代码检查器
+高亮 165–172 且长行换行；「判据」→ `oracle_R1_Duration`（L18–20）；「场景」「代码」列表内容正确；AI 问 R1_Duration 判据
+可正常显示带引用的完整回答。
