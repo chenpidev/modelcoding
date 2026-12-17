@@ -408,7 +408,7 @@ export const useSigma = (options: UseSigmaOptions = {}): UseSigmaReturn => {
       labelGridCellSize: 70,
 
       // Relationship labels on edges (only trace edges set `label` + `forceLabel`).
-      renderEdgeLabels: true,
+      renderEdgeLabels: false,
       edgeLabelFont: 'JetBrains Mono, Microsoft YaHei, sans-serif',
       edgeLabelSize: 10,
       edgeLabelWeight: '500',

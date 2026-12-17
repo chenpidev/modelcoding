@@ -53,6 +53,7 @@ const REL_TYPE_MAP: Record<string, GraphRelationship['type']> = {
   verifies: 'VERIFIES',
   binds: 'BINDS',
   has_scenario: 'HAS_SCENARIO',
+  covers: 'COVERS',
   implements: 'IMPLEMENTS',
   calls: 'CALLS',
 };

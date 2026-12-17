@@ -164,6 +164,7 @@ export type RelationshipType =
   | 'VERIFIES'
   | 'BINDS'
   | 'HAS_SCENARIO'
+  | 'COVERS'
   | 'INHERITS'
   | 'METHOD_OVERRIDES'
   | 'METHOD_IMPLEMENTS'

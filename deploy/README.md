@@ -59,7 +59,7 @@ HTTP 80 ──▶ 301 → HTTPS（/.well-known/acme-challenge/ 例外，给证�
 ## CI/CD（GitHub Actions）
 
 - `.github/workflows/ci.yml`：PR / push 到 main 时
-  1. **pipeline**：`python tools/run_pipeline.py` 跑确定性流水线并断言关键产物（29 节点 / 37 边、5 需求 / 5 判据 / 11 场景、E3 4/4）。
+  1. **pipeline**：`python tools/run_pipeline.py` 跑确定性流水线并断言关键产物（29 节点 / 48 边、5 需求 / 5 判据 / 11 场景、E3 4/4）。
   2. **fork-build**：下载 GitNexus 1.6.12（`96ba9a4`）→ 应用 `overlay/` → `npm ci` → `npm run build:web`，确认界面能构建。
 - `.github/workflows/cd.yml`：push 到 main（或手动 `workflow_dispatch`）
   1. 用仓库 Secrets 里的 SSH 密钥登录 `DEPLOY_HOST` / `DEPLOY_USER`；

@@ -37,7 +37,7 @@ jobs:
 
           graph = json.load(open('out/trace_graph.json', encoding='utf-8'))
           assert len(graph['nodes']) == 29, len(graph['nodes'])
-          assert len(graph['edges']) == 37, len(graph['edges'])
+          assert len(graph['edges']) == 48, len(graph['edges'])
 
           registry = json.load(open('out/trace_registry.json', encoding='utf-8'))
           assert len(registry['elements']) == 5, len(registry['elements'])
@@ -50,7 +50,7 @@ jobs:
           e3b = json.load(open('out/trace_e3b.json', encoding='utf-8'))
           assert e3b['element_acc'] == '4/4' and e3b['artifact_acc'] == '4/4'
 
-          print('OK: trace_graph 29 nodes / 37 edges; registry 5/5/11; E3 4/4')
+          print('OK: trace_graph 29 nodes / 48 edges; registry 5/5/11; E3 4/4')
           PY
 
   fork-build:

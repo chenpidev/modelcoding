@@ -557,8 +557,6 @@ export const knowledgeGraphToTraceGraphology = (
 ): Graph<SigmaNodeAttributes, SigmaEdgeAttributes> => {
   const graph = new Graph<SigmaNodeAttributes, SigmaEdgeAttributes>();
   const byId = new Map(knowledgeGraph.nodes.map((n) => [n.id, n]));
-  const isModelLabel = (label: string) =>
-    label === 'Requirement' || label === 'Constraint' || label === 'Oracle' || label === 'Artifact' || label === 'Scenario';
 
   const binds = knowledgeGraph.relationships.filter((r) => r.type === 'BINDS');
   const artifactIds = new Set(binds.map((r) => r.targetId).filter((id) => byId.has(id)));
@@ -577,11 +575,13 @@ export const knowledgeGraphToTraceGraphology = (
   fnIds.forEach((id) => keep.add(id));
   if (keep.size === 0) return graph;
 
-  const XR = 0, XC = 200, XS = 400, XO = 600, XA = 800, XF = 1000, ROW = 130;
+  // 5 columns: SysML v2 model (Requirement + its Constraint in the same column)
+  // -> Scenario -> Oracle -> Artifact -> called Function.
+  const XSYS = 0, XS = 250, XO = 500, XA = 750, XF = 1000, ROW = 140;
   const pos = new Map<string, { x: number; y: number }>();
   const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
 
-  // Requirements: one row each, sorted by name (R1 … R5).
+  // Requirements: one row each, sorted by name (R1 ... R5); reqY = row centre.
   const reqs = knowledgeGraph.nodes
     .filter((n) => n.label === 'Requirement')
     .sort((a, b) => a.properties.name.localeCompare(b.properties.name));
@@ -590,7 +590,7 @@ export const knowledgeGraphToTraceGraphology = (
     // R1 on top: the sigma view renders positive y upwards, so R1 gets +y
     const y = ((reqs.length - 1) / 2 - i) * ROW;
     reqY.set(r.id, y);
-    pos.set(r.id, { x: XR, y });
+    pos.set(r.id, { x: XSYS, y: y + 24 });
   });
 
   const groupY = (relType: string, sourceY: Map<string, number>) => {
@@ -606,17 +606,17 @@ export const knowledgeGraphToTraceGraphology = (
     return acc;
   };
 
-  // Constraint on the row of its requirement (HAS_CONSTRAINT: Requirement → Constraint).
+  // Constraint: directly below its requirement, in the SAME (SysML v2 model) column.
   const conAcc = groupY('HAS_CONSTRAINT', reqY);
   const conY = new Map<string, number>();
   knowledgeGraph.nodes.forEach((n) => {
     if (n.label !== 'Constraint') return;
     const y = avg(conAcc.get(n.id) ?? [0]);
     conY.set(n.id, y);
-    pos.set(n.id, { x: XC, y });
+    pos.set(n.id, { x: XSYS, y: y - 24 });
   });
 
-  // Oracle follows its constraint (COMPILED_TO: Constraint → Oracle).
+  // Oracle follows its constraint (COMPILED_TO: Constraint -> Oracle), on the row centre.
   const oracleAcc = groupY('COMPILED_TO', conY);
   const oracleY = new Map<string, number>();
   knowledgeGraph.nodes.forEach((n) => {
@@ -626,7 +626,7 @@ export const knowledgeGraphToTraceGraphology = (
     pos.set(n.id, { x: XO, y });
   });
 
-  // Artifact follows the oracle(s) binding it (BINDS: Oracle → Artifact).
+  // Artifact follows the oracle(s) binding it (BINDS: Oracle -> Artifact).
   const artAcc = groupY('BINDS', oracleY);
   const artY = new Map<string, number>();
   knowledgeGraph.nodes.forEach((n) => {
@@ -636,15 +636,14 @@ export const knowledgeGraphToTraceGraphology = (
     pos.set(n.id, { x: XA, y });
   });
 
-  // Function called by an artifact (CALLS: Artifact → Function).
+  // Function called by an artifact (CALLS: Artifact -> Function).
   const fnAcc = groupY('CALLS', artY);
   fnIds.forEach((id) => {
     if (pos.has(id)) return;
     pos.set(id, { x: XF, y: avg(fnAcc.get(id) ?? [0]) });
   });
 
-  // Scenarios sit in their own column after constraints, stacked below their
-  // requirement row (HAS_SCENARIO: Requirement → Scenario).
+  // Scenarios: own column after the SysML column, stacked below their requirement row.
   const scenByReq = new Map<string, string[]>();
   for (const rel of knowledgeGraph.relationships) {
     if (rel.type !== 'HAS_SCENARIO' || !keep.has(rel.targetId) || !reqY.has(rel.sourceId)) continue;
@@ -653,28 +652,20 @@ export const knowledgeGraphToTraceGraphology = (
     else scenByReq.set(rel.sourceId, [rel.targetId]);
   }
   scenByReq.forEach((ids, reqId) => {
-    const baseY = reqY.get(reqId) ?? 0;
+    const centre = reqY.get(reqId) ?? 0;
     ids.forEach((id, k) => {
-      pos.set(id, { x: XS, y: baseY - 30 - k * 22 });
+      pos.set(id, { x: XS, y: centre - 20 - k * 22 });
     });
   });
 
-  // Labels drawn on the main forward edges. HAS_SCENARIO and the two back-edges
-  // (VERIFIES / IMPLEMENTS) are explained in the bottom relation legend instead:
-  // their labels would sit on top of the scenario column nodes.
-  const TRACE_EDGE_LABELS: Record<string, string> = {
-    HAS_CONSTRAINT: '约束',
-    COMPILED_TO: '编译',
-    BINDS: '绑定',
-    CALLS: '调用',
-  };
-
+  // No labels on the edges: the bottom legend explains the relation colors/text.
   const TRACE_EDGE_STYLES: Record<string, { color: string; sizeMultiplier: number }> = {
     HAS_CONSTRAINT: { color: '#f59e0b', sizeMultiplier: 0.7 },
     COMPILED_TO: { color: '#10b981', sizeMultiplier: 0.7 },
     VERIFIES: { color: '#3b82f6', sizeMultiplier: 0.5 },
     BINDS: { color: '#14b8a6', sizeMultiplier: 0.8 },
     HAS_SCENARIO: { color: '#f43f5e', sizeMultiplier: 0.35 },
+    COVERS: { color: '#22d3ee', sizeMultiplier: 0.6 },
     IMPLEMENTS: { color: EDGE_INFO.IMPLEMENTS.color, sizeMultiplier: 0.5 },
     CALLS: { color: EDGE_INFO.CALLS.color, sizeMultiplier: 0.8 },
   };
@@ -709,19 +700,6 @@ export const knowledgeGraphToTraceGraphology = (
     });
   }
 
-  // Column headers drawn in-canvas: make the reading order explicit.
-  //   需求 → 约束 → 场景 → 判据 → 工件 → 调用函数
-  const headerDefs: Array<{ x: number; label: string }> = [
-    { x: XR, label: '① 需求' },
-    { x: XC, label: '② 约束' },
-    { x: XS, label: '③ 场景' },
-    { x: XO, label: '④ 判据' },
-    { x: XA, label: '⑤ 工件' },
-    { x: XF, label: '⑥ 调用函数' },
-  ];
-  const headerY = Math.max(...Array.from(reqY.values())) + 56;
-  headerDefs.forEach((h, i) => pos.set(`__trace_hdr_${i}`, { x: h.x, y: headerY }));
-
   // Hidden padding nodes: sigma fits the whole graph extent to the viewport, so
   // these leave breathing room for the top view tabs / bottom legend / labels.
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -733,12 +711,6 @@ export const knowledgeGraphToTraceGraphology = (
   });
   const padMidX = (minX + maxX) / 2;
   const padMidY = (minY + maxY) / 2;
-  headerDefs.forEach((h, i) => {
-    graph.addNode(`__trace_hdr_${i}`, {
-      x: h.x, y: headerY, size: 0.5, color: '#0a0a12', label: h.label, nodeType: 'StageHeader' as any,
-      filePath: '', hidden: false, forceLabel: true, mass: 1,
-    });
-  });
 
   [
     [minX - 110, padMidY],
@@ -760,8 +732,6 @@ export const knowledgeGraphToTraceGraphology = (
       size: style.sizeMultiplier,
       color: style.color,
       relationType: rel.type,
-      label: TRACE_EDGE_LABELS[rel.type],
-      forceLabel: true,
       type: 'curvedArrow',
       curvature: 0.1,
     });

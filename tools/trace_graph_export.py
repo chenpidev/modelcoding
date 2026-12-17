@@ -168,6 +168,16 @@ def main():
         tgt = s["target"].split("::")[-1]
         edge("req:" + tgt, "scen:" + s["id"], "has_scenario")
 
+    # 场景 → 判据：登记表登记了每个元素的判据与场景；场景是判据的测试数据
+    # （tools/run_judges.py 的 run_oracles() 逐条场景跑被测实现，并用 oracle 算期望）
+    for elem, info in reg["elements"].items():
+        oracle = info.get("oracle")
+        if not oracle:
+            continue
+        for sid in info.get("scenarios", []):
+            if ("scen:" + sid) in by_id and ("oracle:" + oracle) in by_id:
+                edge("scen:" + sid, "oracle:" + oracle, "covers")
+
     # 工件 → 约束（GOLDEN 实现的 MANIFEST）
     for fn, elements in manifest.items():
         af = impl_funcs.get(fn, {})

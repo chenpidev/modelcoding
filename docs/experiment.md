@@ -617,5 +617,5 @@ C:\sysmlcheck\
 - 结果：5 需求 / 5 约束 / 5 判据 / 11 场景；E2 检出 3/4、4/4、4/4（误报 0、无法判定 0）；
   E3 归因 元素级 4/4、工件级 4/4；E3b① 回归 10/11 → 11/11；E3b② 判据 5→6、场景 11→13
 - 与 SEAI 记录相比只有重导耗时不同（约 100–200 ms，随机器浮动），其余数值一致。
-- 图：静态四层 `docs/assets/traceability-chain-meeting-room.*`；GitNexus 界面里的「追溯链」视图 + 点节点看源码（`integrations/gitnexus/`，数据 `out/trace_graph.json`：29 节点 / 37 边）。
+- 图：静态四层 `docs/assets/traceability-chain-meeting-room.*`；GitNexus 界面里的「追溯链」视图 + 点节点看源码（`integrations/gitnexus/`，数据 `out/trace_graph.json`：29 节点 / 48 边）。
 - 原实验记录中未随本仓库保留的：E1 `gen_impl.py`（6 次生成）、`gen_contract*.py`、`gen_tests.py`、`run_natural.py` 的生成物与原始记录。

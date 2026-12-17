@@ -164,9 +164,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 **已完成**
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
-- 统一追溯图：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边）。
-- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→场景→判据→工件→调用函数，列头 + 边标签 + 关系图例）、
-  「文件流」视图（文件级流水线，FileFlowView.tsx），点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
+- 统一追溯图：`out/trace_graph.json`（29 节点 / 48 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边；场景→判据 `covers` 11 条）。
+- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求/约束同列 → 场景 → 判据 → 工件 → 调用函数；无列头、无边标签，底部 8 种关系图例含 `场景 —覆盖→ 判据`）、
+  「文件流」视图（文件级流水线，FileFlowView.tsx）、「演示流」视图（DemoFlowView.tsx，6 步点「下一步」演示 R1_Duration 全程），点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
 - 线上：<https://175.178.162.35/>（当前；域名 modelcoding.cn 的 ICP 备案办理中，被腾讯云未备案阻断；腾讯云 Lighthouse，nginx + 域名/IP 双证书 + 前端登录门禁 admin/123456；
@@ -189,6 +189,11 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（追溯链重排 + 演示流）**：
+  ① 去掉追溯链列头节点（原 StageHeader）与边标签；底部图例下移（bottom-2、`w-max`）。
+  ② 需求 + 约束合到同一列（需求 y=row+24、约束 y=row−24，`ROW=140`），列序：SysML v2 模型 → 场景 → 判据 → 工件 → 调用函数。
+  ③ 新增 `covers` 边（场景 → 判据，11 条，来自 registry.element.scenarios/oracle）；关系图例加「场景 —覆盖→ 判据」；trace_graph 边数 37→48（CI 断言同步）。
+  ④ 新增「演示流」视图 `DemoFlowView.tsx`：只有 SysML v2 模型起步，点「下一步」6 步走完 R1_Duration（模型→判据→场景→判定→追踪→追溯图）。
 - **2026-12-17（域名被腾讯云未备案阻断）**：`modelcoding.cn` 解析 + 证书配好约 1 小时后，腾讯云按未备案域名拦截：HTTP 302 → `dnspod.qcloud.com/static/webblock.html?d=modelcoding.cn`，
   HTTPS SNI = 域名 的 TLS 握手被 reset；服务器 nginx / 证书 / 后端均正常（服务器侧 `--resolve` 200），`https://175.178.162.35/` 仍 200。
   README / deploy / 本文件的主链接临时改回 IP，注明「ICP 备案办理中」；备案通过后改回域名。

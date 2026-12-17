@@ -12,9 +12,11 @@ import {
   Network,
   Layers,
   GitBranch,
+  Sparkles,
 } from '@/lib/lucide-icons';
 import { useSigma } from '../hooks/useSigma';
 import { FileFlowView } from './FileFlowView';
+import { DemoFlowView } from './DemoFlowView';
 import { useAppState } from '../hooks/useAppState';
 import {
   knowledgeGraphToGraphology,
@@ -63,7 +65,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
     loadGraphAnyway,
   } = useAppState();
   const [hoveredNodeName, setHoveredNodeName] = useState<string | null>(null);
-  const [flowViewOpen, setFlowViewOpen] = useState(false);
+  const [auxView, setAuxView] = useState<'files' | 'demo' | null>(null);
 
   const effectiveHighlightedNodeIds = useMemo(() => {
     if (!isAIHighlightsEnabled) return highlightedNodeIds;
@@ -180,7 +182,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
   const handleViewModeChange = useCallback(
     (mode: 'force' | 'tree' | 'circles' | 'trace') => {
       if (mode === graphViewMode) return;
-      setFlowViewOpen(false);
+      setAuxView(null);
       setSelectedNode(null);
       setSigmaSelectedNode(null);
       setHoveredNodeName(null);
@@ -322,13 +324,13 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       >
         <button
           role="tab"
-          aria-selected={!flowViewOpen && graphViewMode === 'force'}
+          aria-selected={!auxView && graphViewMode === 'force'}
           onClick={() => {
-            setFlowViewOpen(false);
+            setAuxView(null);
             handleViewModeChange('force');
           }}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-            !flowViewOpen && graphViewMode === 'force'
+            !auxView && graphViewMode === 'force'
               ? 'bg-accent text-white'
               : 'text-text-secondary hover:bg-hover hover:text-text-primary'
           }`}
@@ -338,13 +340,13 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
         </button>
         <button
           role="tab"
-          aria-selected={!flowViewOpen && graphViewMode === 'trace'}
+          aria-selected={!auxView && graphViewMode === 'trace'}
           onClick={() => {
-            setFlowViewOpen(false);
+            setAuxView(null);
             handleViewModeChange('trace');
           }}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-            !flowViewOpen && graphViewMode === 'trace'
+            !auxView && graphViewMode === 'trace'
               ? 'bg-accent text-white'
               : 'text-text-secondary hover:bg-hover hover:text-text-primary'
           }`}
@@ -354,15 +356,15 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
         </button>
         <button
           role="tab"
-          aria-selected={flowViewOpen}
+          aria-selected={auxView === 'files'}
           onClick={() => {
-            setFlowViewOpen(true);
+            setAuxView('files');
             setSelectedNode(null);
             setSigmaSelectedNode(null);
             setHoveredNodeName(null);
           }}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-            flowViewOpen
+            auxView === 'files'
               ? 'bg-accent text-white'
               : 'text-text-secondary hover:bg-hover hover:text-text-primary'
           }`}
@@ -370,10 +372,28 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
           <GitBranch className="h-3.5 w-3.5" />
           {t('canvas.viewModes.flow')}
         </button>
+        <button
+          role="tab"
+          aria-selected={auxView === 'demo'}
+          onClick={() => {
+            setAuxView('demo');
+            setSelectedNode(null);
+            setSigmaSelectedNode(null);
+            setHoveredNodeName(null);
+          }}
+          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+            auxView === 'demo'
+              ? 'bg-accent text-white'
+              : 'text-text-secondary hover:bg-hover hover:text-text-primary'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          {t('canvas.viewModes.demo')}
+        </button>
       </div>
 
-      {graphViewMode === 'trace' && !flowViewOpen && (
-        <div className="pointer-events-none absolute bottom-16 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1 rounded-2xl border border-border-subtle bg-elevated/90 px-4 py-2 text-[11px] text-text-secondary backdrop-blur-sm">
+      {graphViewMode === 'trace' && !auxView && (
+        <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col items-center gap-1 rounded-2xl border border-border-subtle bg-elevated/90 px-4 py-2 text-[11px] text-text-secondary backdrop-blur-sm">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             {[
               ['#3b82f6', '需求'],
@@ -397,6 +417,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
             {[
               ['需求', '#f59e0b', '约束', '约束'],
               ['需求', '#f43f5e', '场景', '场景'],
+              ['场景', '#22d3ee', '覆盖', '判据'],
               ['约束', '#10b981', '编译', '判据'],
               ['判据', '#3b82f6', '验证', '需求'],
               ['判据', '#14b8a6', '绑定', '工件'],
@@ -420,10 +441,20 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       />
 
       {/* File-level data-flow view (ModelCoding overlay) */}
-      {flowViewOpen && (
+      {auxView === 'files' && (
         <FileFlowView
           onOpenTrace={() => {
-            setFlowViewOpen(false);
+            setAuxView(null);
+            handleViewModeChange('trace');
+          }}
+        />
+      )}
+
+      {/* Interactive step-by-step demo (ModelCoding overlay) */}
+      {auxView === 'demo' && (
+        <DemoFlowView
+          onOpenTrace={() => {
+            setAuxView(null);
             handleViewModeChange('trace');
           }}
         />
@@ -456,14 +487,14 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       )}
 
       {/* Hovered node tooltip - only show when NOT selected */}
-      {hoveredNodeName && !sigmaSelectedNode && !flowViewOpen && (
+      {hoveredNodeName && !sigmaSelectedNode && !auxView && (
         <div className="pointer-events-none absolute top-16 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-lg border border-border-subtle bg-elevated/95 px-3 py-1.5 backdrop-blur-sm">
           <span className="font-mono text-sm text-text-primary">{hoveredNodeName}</span>
         </div>
       )}
 
       {/* Selection info bar */}
-      {!flowViewOpen && sigmaSelectedNode && appSelectedNode && (
+      {!auxView && sigmaSelectedNode && appSelectedNode && (
         <div className="absolute top-16 left-1/2 z-20 flex -translate-x-1/2 animate-slide-up items-center gap-2 rounded-xl border border-accent/30 bg-accent/20 px-4 py-2 backdrop-blur-sm">
           <div className="h-2 w-2 animate-pulse rounded-full bg-accent" />
           <span className="font-mono text-sm text-text-primary">
@@ -480,7 +511,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       )}
 
       {/* Graph Controls - Bottom Right */}
-      <div className={`absolute right-4 bottom-4 z-10 flex flex-col gap-1${flowViewOpen ? ' hidden' : ''}`}>
+      <div className={`absolute right-4 bottom-4 z-10 flex flex-col gap-1${auxView ? ' hidden' : ''}`}>
         <button
           onClick={zoomIn}
           className="flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-elevated text-text-secondary transition-colors hover:bg-hover hover:text-text-primary"
@@ -546,7 +577,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       </div>
 
       {/* Layout running indicator */}
-      {isLayoutRunning && !flowViewOpen && (
+      {isLayoutRunning && !auxView && (
         <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 animate-fade-in items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-3 py-1.5 backdrop-blur-sm">
           <div className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
           <span className="text-xs font-medium text-emerald-400">
@@ -556,7 +587,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle>((_, ref) => {
       )}
 
       {/* AI Highlights toggle - Top Right */}
-      <div className={`absolute top-4 right-4 z-20${flowViewOpen ? ' hidden' : ''}`}>
+      <div className={`absolute top-4 right-4 z-20${auxView ? ' hidden' : ''}`}>
         <button
           onClick={handleToggleAIHighlights}
           className={

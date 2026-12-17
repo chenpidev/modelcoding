@@ -126,7 +126,8 @@
       "tree": "Sequential Layout",
       "circles": "Radial Layout",
       "trace": "Trace chain",
-      "flow": "File flow"
+      "flow": "File flow",
+      "demo": "Demo flow"
     },
     "zoomIn": "Zoom In",
     "zoomOut": "Zoom Out",

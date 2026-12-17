@@ -449,6 +449,61 @@
       "type": "has_scenario"
     },
     {
+      "source": "scen:R1_Duration_at_open",
+      "target": "oracle:oracle_R1_Duration",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R1_Duration_below_open",
+      "target": "oracle:oracle_R1_Duration",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R1_Duration_at_close",
+      "target": "oracle:oracle_R1_Duration",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R1_Duration_above_close",
+      "target": "oracle:oracle_R1_Duration",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R2_NoOverlap_touch",
+      "target": "oracle:oracle_R2_NoOverlap",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R2_NoOverlap_overlap",
+      "target": "oracle:oracle_R2_NoOverlap",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R3_FieldOrder_zero",
+      "target": "oracle:oracle_R3_FieldOrder",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R3_FieldOrder_inverted",
+      "target": "oracle:oracle_R3_FieldOrder",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R4_release_rebook",
+      "target": "oracle:oracle_R4_Release",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R5_Granularity_exact",
+      "target": "oracle:oracle_R5_Granularity",
+      "type": "covers"
+    },
+    {
+      "source": "scen:R5_Granularity_below",
+      "target": "oracle:oracle_R5_Granularity",
+      "type": "covers"
+    },
+    {
       "source": "artifact:book_room",
       "target": "con:WithinOpenHours",
       "type": "implements"

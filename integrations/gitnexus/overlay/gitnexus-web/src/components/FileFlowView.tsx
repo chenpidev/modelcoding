@@ -90,7 +90,7 @@ const STAGES: FlowStage[] = [
     title: '追溯图 → 界面',
     caption: '导出统一图，经 /api/graph 叠到追溯链',
     color: '#38bdf8',
-    files: [{ path: 'out/trace_graph.json', note: '统一追溯图 · 29 节点 / 37 边' }],
+    files: [{ path: 'out/trace_graph.json', note: '统一追溯图 · 29 节点 / 48 边' }],
   },
 ];
 
