@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: 确定性流水线（Python）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: python -m pip install --upgrade pip pytest
+
+      - name: 跑通确定性流水线（不调 LLM）
+        run: python tools/run_pipeline.py
+
+      - name: 校验关键产物
+        run: |
+          python - <<'PY'
+          import json
+
+          graph = json.load(open('out/trace_graph.json', encoding='utf-8'))
+          assert len(graph['nodes']) == 29, len(graph['nodes'])
+          assert len(graph['edges']) == 37, len(graph['edges'])
+
+          registry = json.load(open('out/trace_registry.json', encoding='utf-8'))
+          assert len(registry['elements']) == 5, len(registry['elements'])
+          assert len(registry['oracles']) == 5, len(registry['oracles'])
+          assert len(registry['scenarios']) == 11, len(registry['scenarios'])
+
+          e3a = json.load(open('out/trace_e3a.json', encoding='utf-8'))
+          assert len(e3a) == 4, len(e3a)
+
+          e3b = json.load(open('out/trace_e3b.json', encoding='utf-8'))
+          assert e3b['element_acc'] == '4/4' and e3b['artifact_acc'] == '4/4'
+
+          print('OK: trace_graph 29 nodes / 37 edges; registry 5/5/11; E3 4/4')
+          PY
+
+  fork-build:
+    name: ModelCoding 界面构建（GitNexus 1.6.12 + overlay）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 取 GitNexus 1.6.12 源码
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/gitnexus.tar.gz \
+            https://github.com/abhigyanpatwari/GitNexus/archive/96ba9a4.tar.gz
+          mkdir -p third_party/GitNexus
+          tar -xzf /tmp/gitnexus.tar.gz -C /tmp
+          cp -a /tmp/GitNexus-96ba9a4/. third_party/GitNexus/
+
+      - name: 应用 overlay（模型追溯层 + ModelCoding 外壳）
+        run: cp -a integrations/gitnexus/overlay/. third_party/GitNexus/
+
+      - name: 安装依赖并构建
+        run: |
+          set -euo pipefail
+          cd third_party/GitNexus/gitnexus-shared
+          npm ci --no-audit --no-fund
+          npm run build
+          cd ../gitnexus
+          npm ci --no-audit --no-fund
+          cd ../gitnexus-web
+          npm ci --no-audit --no-fund
+          cd ../gitnexus
+          npm run build:web
+
+      - name: 校验构建产物
+        run: |
+          test -f third_party/GitNexus/gitnexus/web/index.html
+          grep -q 'ModelCoding' third_party/GitNexus/gitnexus/web/index.html
+          echo 'ModelCoding web build OK'

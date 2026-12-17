@@ -1,0 +1,97 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 部署到腾讯云 Lighthouse
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 配置 SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host production
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      - name: 同步仓库源码到服务器
+        run: |
+          set -euo pipefail
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.venv/' \
+            --exclude 'third_party/' \
+            --exclude '.gitnexus/' \
+            --exclude '.env' \
+            --exclude '__pycache__/' \
+            --exclude '*.pyc' \
+            ./ production:/opt/modelcoding/
+
+      - name: 应用 overlay → 重新构建 → 重索引 → 重启
+        run: |
+          ssh production 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/modelcoding
+          cp -a integrations/gitnexus/overlay/. third_party/GitNexus/
+          cd third_party/GitNexus/gitnexus
+          export PATH=/usr/local/bin:$PATH
+          npm run build:web > /tmp/modelcoding-build.log 2>&1 || { tail -30 /tmp/modelcoding-build.log; exit 1; }
+          cd /opt/modelcoding
+          node third_party/GitNexus/gitnexus/dist/cli/index.js analyze --index-only --no-stats . > /tmp/modelcoding-analyze.log 2>&1 || { tail -30 /tmp/modelcoding-analyze.log; exit 1; }
+          systemctl restart modelcoding
+          sleep 3
+          systemctl is-active --quiet modelcoding
+          curl -fsS http://127.0.0.1:4747/api/health
+          echo
+          REMOTE
+
+      - name: 校验公网入口
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://175.178.162.35/)
+          echo "https://175.178.162.35/ -> HTTP $code (401 = 访问口令生效)"
+          test "$code" = "401"
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://175.178.162.35/)
+          echo "http://175.178.162.35/ -> HTTP $code (301 = 跳 HTTPS)"
+          test "$code" = "301"
+          echo "公网入口校验通过"
+
+      - name: 写入部署摘要
+        run: |
+          {
+            echo "### 发布完成"
+            echo ""
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- 地址: <https://175.178.162.35/>（Basic Auth，用户名 \`modelcoding\`）"
+            echo "- 发布内容: 同步源码 → 应用 overlay → 构建 ModelCoding 界面 → 重索引 → 重启 systemd 服务"
+          } >> "$GITHUB_STEP_SUMMARY"
