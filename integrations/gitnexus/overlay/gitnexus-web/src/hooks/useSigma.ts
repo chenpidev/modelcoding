@@ -1503,9 +1503,9 @@ export const useSigma = (options: UseSigmaOptions = {}): UseSigmaReturn => {
       sigma.getCamera().animatedReset({ duration: 500 });
 
       if (options.layoutMode === 'trace') {
-        // Sigma caches edge geometry per camera state; after attaching a fresh
-        // static graph the edges may not paint until the camera changes. Nudge
-        // the camera once after the reset animation (same trick as selection).
+        // Sigma caches edge geometry per camera state; after attaching the static
+        // trace graph the edges may not paint until the camera changes. Nudge the
+        // camera once after the reset animation (same trick as selection).
         const traceSigma = sigma;
         setTimeout(() => {
           if (sigmaRef.current !== traceSigma) return;

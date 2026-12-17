@@ -673,8 +673,8 @@ export const knowledgeGraphToTraceGraphology = (
       Constraint: 14,
       Oracle: 12,
       Artifact: 13,
-      Function: 11,
-      Scenario: 9,
+      Function: 13,
+      Scenario: 12,
     };
     graph.addNode(id, {
       x: p.x,
