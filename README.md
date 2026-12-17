@@ -7,7 +7,7 @@
 [![CI](https://github.com/chenpidev/modelcoding/actions/workflows/ci.yml/badge.svg)](https://github.com/chenpidev/modelcoding/actions/workflows/ci.yml)
 [![CD](https://github.com/chenpidev/modelcoding/actions/workflows/cd.yml/badge.svg)](https://github.com/chenpidev/modelcoding/actions/workflows/cd.yml)
 
-**在线体验**：<https://175.178.162.35/>（目前带访问口令：用户名 `modelcoding`，口令请向作者索取；域名 `modelcoding.cn` 解析待接入）
+**在线体验**：<https://175.178.162.35/>（演示登录：账号 `admin` / 密码 `123456`；域名 `modelcoding.cn` 解析待接入）
 **代码仓库**：<https://github.com/chenpidev/modelcoding>
 
 ![ModelCoding 追溯链视图](docs/assets/gitnexus-trace-view.png)
@@ -40,7 +40,7 @@
 
 ## 在线体验：点开能看什么
 
-打开 <https://175.178.162.35/> → 点仓库 `modelcoding` → 自动进入「追溯链」视图。
+打开 <https://175.178.162.35/> → 登录（演示账号 `admin` / 密码 `123456`）→ 点仓库 `modelcoding` → 自动进入「追溯链」视图。
 
 1. **一条链**：左→右为 **需求 → 约束 → 判据 → 工件 → 被调函数**（场景挂在各自需求下方，同一列）。
    节点配色：需求蓝、约束琥珀、判据绿、工件紫、场景玫红。
@@ -52,7 +52,7 @@
    并自动把引用打开到侧边代码区。见 [截图](docs/assets/modelcoding-chat.png)。
 5. **其它视图**：顶部还能切到 力导向图 / 顺序布局 / 径向布局 看完整代码图（含全部代码与文档）。
 
-> 在线站目前加了访问口令，是为了避免陌生人消耗 MiniMax 额度；本地起服务没有这层口令。
+> 在线站带一层前端登录门禁（`admin` / `123456`，仅演示用途）；本地起服务没有这层门禁。
 
 ---
 
@@ -127,7 +127,7 @@ MINIMAX_THINKING_MODE=disabled
 
 ### 4. 部署
 
-线上在腾讯云 Lighthouse（`https://175.178.162.35/`，nginx 反代 + Basic Auth + Let's Encrypt IP 证书），
+线上在腾讯云 Lighthouse（`https://175.178.162.35/`，nginx 反代 + Let's Encrypt IP 证书 + 前端登录门禁），
 push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期、Secrets、域名接入步骤见 [deploy/README.md](deploy/README.md)。
 
 ---

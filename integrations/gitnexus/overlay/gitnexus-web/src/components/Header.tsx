@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { GraphNode } from 'gitnexus-shared';
 import { RepoAnalyzer } from './RepoAnalyzer';
 import { translateProgressMessage } from '../i18n/progress';
+import { clearAuthentication, isAuthenticated } from '../lib/auth-gate';
 import { formatBackendError } from '../i18n/error-messages';
 
 // Color mapping for node types in search results
@@ -529,6 +530,20 @@ export const Header = ({
             <span>{t('common:counts.nodes', { count: nodeCount })}</span>
             <span>{t('common:counts.edges', { count: edgeCount })}</span>
           </div>
+        )}
+
+        {/* 退出登录（仅服务器登录门禁启用且已登录时显示） */}
+        {isAuthenticated() && (
+          <button
+            onClick={() => {
+              clearAuthentication();
+              window.location.reload();
+            }}
+            className="flex h-9 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs text-text-secondary transition-colors hover:bg-hover hover:text-text-primary"
+            title="退出登录"
+          >
+            退出登录
+          </button>
         )}
 
         {/* Icon buttons */}

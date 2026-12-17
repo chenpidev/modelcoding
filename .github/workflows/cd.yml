@@ -80,8 +80,10 @@ jobs:
         run: |
           set -euo pipefail
           code=$(curl -s -o /dev/null -w '%{http_code}' https://175.178.162.35/)
-          echo "https://175.178.162.35/ -> HTTP $code (401 = 访问口令生效)"
-          test "$code" = "401"
+          echo "https://175.178.162.35/ -> HTTP $code"
+          test "$code" = "200"
+          curl -fsS https://175.178.162.35/api/app-config | grep -q '"authRequired":true'
+          echo "登录门禁已开启（/api/app-config authRequired=true）"
           code=$(curl -s -o /dev/null -w '%{http_code}' http://175.178.162.35/)
           echo "http://175.178.162.35/ -> HTTP $code (301 = 跳 HTTPS)"
           test "$code" = "301"
@@ -93,6 +95,6 @@ jobs:
             echo "### 发布完成"
             echo ""
             echo "- Commit: \`${{ github.sha }}\`"
-            echo "- 地址: <https://175.178.162.35/>（Basic Auth，用户名 \`modelcoding\`）"
+            echo "- 地址: <https://175.178.162.35/>（演示登录 admin / 123456）"
             echo "- 发布内容: 同步源码 → 应用 overlay → 构建 ModelCoding 界面 → 重索引 → 重启 systemd 服务"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1241,6 +1241,13 @@ export const createServer = async (port: number, host: string = '127.0.0.1') => 
     res.json({ status: 'ok' });
   });
 
+  // ModelCoding fork: 前端登录门禁开关。本地不开；线上 systemd 设 MODELCODING_AUTH=1
+  // 后，前端会先显示 admin / 123456 的登录页（模仿 spacetaskscheduler 的演示门禁）。
+  app.get('/api/app-config', (_req, res) => {
+    const flag = String(process.env.MODELCODING_AUTH || '').toLowerCase();
+    res.json({ authRequired: flag === '1' || flag === 'true' });
+  });
+
   // ModelCoding fork: local AI defaults. Reads MINIMAX_* from <cwd>/.env (the
   // repository root when started via integrations/gitnexus/run.ps1) so the
   // in-browser assistant is configured without typing the key in every tab.

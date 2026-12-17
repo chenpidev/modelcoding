@@ -10,6 +10,7 @@ ExecStart=/usr/local/bin/node /opt/modelcoding/third_party/GitNexus/gitnexus/dis
 Restart=always
 RestartSec=3
 Environment=NODE_ENV=production
+Environment=MODELCODING_AUTH=1
 StandardOutput=append:/var/log/modelcoding.log
 StandardError=append:/var/log/modelcoding.log
 

@@ -169,7 +169,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
   点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
-- 线上：<https://175.178.162.35/>（腾讯云 Lighthouse，nginx + Basic Auth（用户名 modelcoding）+ Let's Encrypt IP 证书；
+- 线上：<https://175.178.162.35/>（腾讯云 Lighthouse，nginx + Let's Encrypt IP 证书 + 前端登录门禁 admin/123456；
   GitHub Actions CI/CD：`.github/workflows/ci.yml`、`cd.yml`；部署文档 `deploy/README.md`）。
 
 **下一步（建议顺序）**
@@ -189,7 +189,10 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
-- **2026-12-17（部署）**：模型上线腾讯云 Lighthouse `<https://175.178.162.35/>`（nginx 443 + Basic Auth + Let's Encrypt IP 证书 shortlived 自动续期；
+- **2026-12-17（登录门禁）**：去掉 nginx Basic Auth，仿 spacetaskscheduler 改成**前端登录页**（`admin` / `123456`，`sessionStorage`）；
+  仅线上启用：systemd `Environment=MODELCODING_AUTH=1` → `/api/app-config` → `AuthGate` 显示 `LoginGate`；本地 `run.ps1` 不设 → 无门禁；
+  Header 加「退出登录」。新增 `gitnexus-web/src/lib/auth-gate.ts`、`components/{AuthGate,LoginGate}.tsx`，改 `App.tsx` / `Header.tsx` / `api.ts`。
+- **2026-12-17（部署）**：模型上线腾讯云 Lighthouse `<https://175.178.162.35/>`（nginx 443 + Let's Encrypt IP 证书 shortlived 自动续期；
   systemd `modelcoding.service` 跑 `gitnexus serve --port 4747 --host 127.0.0.1`）；新增 `.github/workflows/ci.yml`（确定性流水线 + GitNexus overlay 构建）
   与 `cd.yml`（rsync → overlay → build:web → 重索引 → 重启 → 校验），Secrets 用 `DEPLOY_*`；新增 `deploy/`（nginx/systemd/README）；
   `index.html` 注入 `backendUrl: '/'` 让远程访问走同源 API；`/api/local-ai-settings` 只下发占位 key（真实 key 由代理注入）；README 重写为读者视角。
