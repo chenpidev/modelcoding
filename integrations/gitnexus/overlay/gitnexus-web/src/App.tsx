@@ -17,6 +17,7 @@ import {
   connectToServer,
   fetchRepos,
   fetchServerInfo,
+  setBackendUrl,
   normalizeServerUrl,
   connectHeartbeat,
   repoIdentity,
@@ -305,6 +306,9 @@ const AppContent = () => {
     }
 
     const baseUrl = normalizeServerUrl(window.location.origin);
+    // fetchRepos() reads the module-level backend URL (defaults to localhost:4747);
+    // point it at this page's origin before the first request.
+    setBackendUrl(baseUrl);
     (async () => {
       try {
         const repos = await fetchRepos();
