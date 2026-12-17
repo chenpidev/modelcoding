@@ -189,6 +189,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（登录后直达）**：App.tsx 加 directBoot：登录后（无 query 参数）不再走 DropZone 的「启动本地服务器 → 服务器已连接 → 正在验证服务器 → 正在下载…」画面，直接 setBackendUrl(同源) → etchRepos → connectToServer(官方示例) → handleServerConnect → 追溯链；期间只显示一行「加载中…」。失败回退 DropZone。
 - **2026-12-17（追溯链重排 + 演示流）**：
   ① 去掉追溯链列头节点（原 StageHeader）与边标签；底部图例下移（bottom-2、`w-max`）。
   ② 需求 + 约束合到同一列（需求 y=row+24、约束 y=row−24，`ROW=140`），列序：SysML v2 模型 → 场景 → 判据 → 工件 → 调用函数。
