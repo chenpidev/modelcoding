@@ -1261,13 +1261,15 @@ export const createServer = async (port: number, host: string = '127.0.0.1') => 
         return;
       }
       const host = req.get('host') || 'localhost:4747';
+      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() || 'http';
       res.json({
         minimax: {
           // Never ship the real key to the browser: the local proxy injects it
           // server-side. A placeholder keeps the UI's provider validation happy.
           apiKey: 'local-proxy',
-          // Route browser calls through the local proxy below (CORS workaround).
-          baseUrl: `http://${host}/api/anthropic-proxy`,
+          // Route browser calls through the same-origin proxy below (CORS workaround).
+          // Follow the scheme the page was loaded with (https behind nginx).
+          baseUrl: `${proto}://${host}/api/anthropic-proxy`,
           model: env.get('MINIMAX_MODEL') || 'MiniMax-M3',
           // Keep the chat snappy & clean: no raw chain-of-thought in the reply.
           thinkingMode: env.get('MINIMAX_THINKING_MODE') || 'disabled',
