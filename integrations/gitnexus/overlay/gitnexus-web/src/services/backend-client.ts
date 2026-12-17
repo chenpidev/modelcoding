@@ -847,10 +847,18 @@ export const probeQueryService = async (repo?: string): Promise<boolean> => {
 };
 
 /**
- * 官方示例白名单：界面只展示自己的示例（其他仓库的导入/分析入口已移除）。
- * 后续新增示例时，把示例名加到这里。
+ * 官方示例：name 是仓库目录名（内部标识，不要改），displayName 是界面上显示的示例名。
+ * 界面只展示这里的示例（其他仓库的导入/分析入口已移除）。
+ * 后续新增示例时，在下面加一行。
  */
-export const OFFICIAL_EXAMPLE_NAMES = ['modelcoding'];
+export const OFFICIAL_EXAMPLES: ReadonlyArray<{ name: string; displayName: string }> = [
+  { name: 'modelcoding', displayName: '会议室预订' },
+];
+export const OFFICIAL_EXAMPLE_NAMES = OFFICIAL_EXAMPLES.map((e) => e.name);
+
+/** 官方示例的展示名（找不到映射就回退到仓库名）。 */
+export const exampleDisplayName = (name?: string): string =>
+  OFFICIAL_EXAMPLES.find((e) => e.name === name)?.displayName ?? name ?? '';
 
 /** Fetch list of indexed repositories (official examples only). */
 export const fetchRepos = async (): Promise<BackendRepo[]> => {

@@ -11,7 +11,7 @@
  */
 
 import { Sparkles, ArrowRight, GitBranch, FileCode, Layers } from '@/lib/lucide-icons';
-import { repoIdentity, type BackendRepo } from '../services/backend-client';
+import { exampleDisplayName, repoIdentity, type BackendRepo } from '../services/backend-client';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -48,7 +48,7 @@ function RepoCard({ repo, onClick }: { repo: BackendRepo; onClick: () => void })
           <div className="flex items-center gap-2">
             <GitBranch className="h-4 w-4 shrink-0 text-accent" />
             <h3 className="truncate text-sm font-semibold text-text-primary transition-colors group-hover:text-accent">
-              {repo.name}
+              {exampleDisplayName(repo.name)}
             </h3>
           </div>
           {repo.indexedAt && (

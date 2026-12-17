@@ -11,6 +11,7 @@ import {
 import { useAppState } from '../hooks/useAppState';
 import {
   deleteRepo,
+  exampleDisplayName,
   fetchRepos,
   repoIdentity,
   startAnalyze,
@@ -96,7 +97,11 @@ export const Header = ({
     const query = repoSearchQuery.trim().toLowerCase();
     if (!query) return availableRepos;
 
-    return availableRepos.filter((repo) => repo.name.toLowerCase().includes(query));
+    return availableRepos.filter(
+      (repo) =>
+        repo.name.toLowerCase().includes(query) ||
+        exampleDisplayName(repo.name).toLowerCase().includes(query),
+    );
   }, [availableRepos, repoSearchQuery]);
 
   const activeRepoIdentity = currentRepo ?? projectName;
@@ -196,7 +201,7 @@ export const Header = ({
               } `}
             >
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-node-function" />
-              <span className="max-w-[160px] truncate">{projectName}</span>
+              <span className="max-w-[160px] truncate">{exampleDisplayName(projectName)}</span>
               <ChevronDown
                 className={`h-3 w-3 text-text-muted transition-transform duration-200 ${isRepoDropdownOpen ? 'rotate-180' : ''}`}
               />
@@ -255,7 +260,7 @@ export const Header = ({
                                   >
                                     <FolderOpen className="h-3.5 w-3.5 shrink-0 text-node-folder" />
                                     <span className="flex-1 truncate font-mono text-sm text-text-primary">
-                                      {repo.name}
+                                      {exampleDisplayName(repo.name)}
                                     </span>
                                     {isActive && (
                                       <span className="shrink-0 font-mono text-[10px] text-accent">
@@ -311,7 +316,7 @@ export const Header = ({
                                     title={
                                       reanalyzing === identity
                                         ? t('header:reanalyzing')
-                                        : t('header:reanalyzeRepo', { repoName: repo.name })
+                                        : t('header:reanalyzeRepo', { repoName: exampleDisplayName(repo.name) })
                                     }
                                   >
                                     <RefreshCw
@@ -367,7 +372,7 @@ export const Header = ({
                                       }
                                     }}
                                     className="cursor-pointer rounded p-1 text-text-muted/0 transition-all group-hover:text-text-muted hover:!text-red-400"
-                                    title={t('header:deleteRepo', { repoName: repo.name })}
+                                    title={t('header:deleteRepo', { repoName: exampleDisplayName(repo.name) })}
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
