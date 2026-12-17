@@ -16,7 +16,7 @@
 | `gitnexus/src/server/api.ts` | `/api/graph` 的 JSON 与 NDJSON 流式返回都并入模型层（每次请求现读 `trace_graph.json`） |
 | `gitnexus/src/core/ingestion/model/registration-table.ts` | 新 label 归 `inert`（不参与入库，只在 API 边界注入） |
 | `gitnexus-web/src/lib/constants.ts` | 新节点/边的颜色、大小、图例、过滤器（沿用 GitNexus 调色板） |
-| `gitnexus-web/src/lib/graph-adapter.ts` | 新增「追溯链」布局：`需求 → 约束 → 判据 → 工件 → 被调函数`，场景在左 |
+| `gitnexus-web/src/lib/graph-adapter.ts` | 新增「追溯链」布局：`需求 → 约束 → 场景 → 判据 → 工件 → 调用函数`（列头 + 边标签/关系图例 + 箭头）；文件流视图见 `components/FileFlowView.tsx` |
 | `gitnexus-web/src/components/GraphCanvas.tsx` | 新增「追溯链」视图标签 + 图例；该视图下隐藏「查询」FAB |
 | `gitnexus-web/src/components/FileTreePanel.tsx` | 过滤器里新类型的图标 |
 | `gitnexus-web/src/hooks/{app-state/graph.tsx, useAppState.tsx, useSigma.ts}` | 视图模式类型、静态布局（不跑力导向） |
@@ -55,8 +55,9 @@
 
 ## 界面里怎么看
 
-- **追溯链** 标签：左→右 = 场景 ← 需求 → 约束 → 判据 → 工件 → 被调函数；每个节点可点，右侧「代码检查器」打开对应源码（SysML 行区间 / 判据函数 / 实现函数）。
-- 其余标签（力导向图 / 顺序布局 / 径向布局）仍是完整代码图：GitNexus 索引 42 文件 / 348 节点 / 752 边，叠加模型层后 369 节点 / 732 边（去重后）。
+- **追溯链** 标签：左→右 = 需求 → 约束 → 场景 → 判据 → 工件 → 调用函数（列头 ①–⑥）；连线上的字是关系，底部图例列全 7 种；每个节点可点，右侧「代码检查器」打开对应源码（SysML 行区间 / 判据函数 / 实现函数）。
+- **力导向图** 标签仍是完整代码图：GitNexus 索引 42 文件 / 348 节点 / 752 边，叠加模型层后 369 节点 / 732 边（去重后）。
+- **文件流** 标签：按 `tools/run_pipeline.py` 的执行顺序画文件级流水线（`FileFlowView.tsx`）；点文件名 → 代码检查器打开该文件。
 - 左侧「过滤器」可单独开关 `Requirement / Constraint / Oracle / Artifact / Scenario` 节点与 `Has constraint / Compiled to / Verifies / Binds / Has scenario` 边。
 - 顶部搜索仍可用（搜 `R1_Duration`、`oracle_R5`、`book_room` 等）。
 

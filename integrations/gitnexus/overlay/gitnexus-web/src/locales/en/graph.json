@@ -125,7 +125,8 @@
       "force": "Force Graph",
       "tree": "Sequential Layout",
       "circles": "Radial Layout",
-      "trace": "Trace chain"
+      "trace": "Trace chain",
+      "flow": "File flow"
     },
     "zoomIn": "Zoom In",
     "zoomOut": "Zoom Out",

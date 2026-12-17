@@ -4,7 +4,7 @@ import Graph from 'graphology';
 import FA2Layout from 'graphology-layout-forceatlas2/worker';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
 import noverlap from 'graphology-layout-noverlap';
-import EdgeCurveProgram from '@sigma/edge-curve';
+import EdgeCurveProgram, { EdgeCurvedArrowProgram } from '@sigma/edge-curve';
 import { SigmaNodeAttributes, SigmaEdgeAttributes } from '../lib/graph-adapter';
 import type { NodeAnimation } from './useAppState';
 import type { EdgeType } from '../lib/constants';
@@ -407,12 +407,20 @@ export const useSigma = (options: UseSigmaOptions = {}): UseSigmaReturn => {
       labelDensity: 0.1,
       labelGridCellSize: 70,
 
+      // Relationship labels on edges (only trace edges set `label` + `forceLabel`).
+      renderEdgeLabels: true,
+      edgeLabelFont: 'JetBrains Mono, Microsoft YaHei, sans-serif',
+      edgeLabelSize: 10,
+      edgeLabelWeight: '500',
+      edgeLabelColor: { color: '#cbd5e1' },
+
       defaultNodeColor: '#6b7280',
       defaultEdgeColor: '#2a2a3a',
 
       defaultEdgeType: 'curved',
       edgeProgramClasses: {
         curved: EdgeCurveProgram,
+        curvedArrow: EdgeCurvedArrowProgram,
       },
 
       // Custom hover renderer - dark background instead of white

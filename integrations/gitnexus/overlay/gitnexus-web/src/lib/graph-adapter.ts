@@ -34,6 +34,8 @@ export interface SigmaNodeAttributes {
 export interface SigmaEdgeAttributes {
   size: number;
   color: string;
+  label?: string;
+  forceLabel?: boolean;
   relationType: string;
   type?: string;
   curvature?: number;
@@ -544,8 +546,8 @@ export const knowledgeGraphToCirclesGraphology = (
  * Keeps only the model layer (Requirement / Constraint / Oracle / Scenario) plus
  * the artifacts and functions they bind / call, and lays them out in columns:
  *
- *   Requirement → Constraint → Oracle → Artifact → called Function
- *   (scenarios hang below the requirement they belong to, same left column)
+ *   Requirement → Constraint → Scenario / Oracle → Artifact → called Function
+ *   (scenarios moved to their own column after constraints; each column has a header)
  *
  * The rest of the code graph is left out of this view — switch to the other
  * layouts to explore it. Positions are static; no force layout is run.
@@ -575,7 +577,7 @@ export const knowledgeGraphToTraceGraphology = (
   fnIds.forEach((id) => keep.add(id));
   if (keep.size === 0) return graph;
 
-  const XR = 0, XC = 250, XO = 500, XA = 750, XF = 1000, ROW = 120;
+  const XR = 0, XC = 200, XS = 400, XO = 600, XA = 800, XF = 1000, ROW = 130;
   const pos = new Map<string, { x: number; y: number }>();
   const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
 
@@ -641,8 +643,8 @@ export const knowledgeGraphToTraceGraphology = (
     pos.set(id, { x: XF, y: avg(fnAcc.get(id) ?? [0]) });
   });
 
-  // Scenarios hang below their requirement, in the same (leftmost) column,
-  // so the chain still reads left → right starting from the requirement.
+  // Scenarios sit in their own column after constraints, stacked below their
+  // requirement row (HAS_SCENARIO: Requirement → Scenario).
   const scenByReq = new Map<string, string[]>();
   for (const rel of knowledgeGraph.relationships) {
     if (rel.type !== 'HAS_SCENARIO' || !keep.has(rel.targetId) || !reqY.has(rel.sourceId)) continue;
@@ -653,9 +655,19 @@ export const knowledgeGraphToTraceGraphology = (
   scenByReq.forEach((ids, reqId) => {
     const baseY = reqY.get(reqId) ?? 0;
     ids.forEach((id, k) => {
-      pos.set(id, { x: XR, y: baseY - 24 - k * 22 });
+      pos.set(id, { x: XS, y: baseY - 30 - k * 22 });
     });
   });
+
+  // Labels drawn on the main forward edges. HAS_SCENARIO and the two back-edges
+  // (VERIFIES / IMPLEMENTS) are explained in the bottom relation legend instead:
+  // their labels would sit on top of the scenario column nodes.
+  const TRACE_EDGE_LABELS: Record<string, string> = {
+    HAS_CONSTRAINT: '约束',
+    COMPILED_TO: '编译',
+    BINDS: '绑定',
+    CALLS: '调用',
+  };
 
   const TRACE_EDGE_STYLES: Record<string, { color: string; sizeMultiplier: number }> = {
     HAS_CONSTRAINT: { color: '#f59e0b', sizeMultiplier: 0.7 },
@@ -697,6 +709,19 @@ export const knowledgeGraphToTraceGraphology = (
     });
   }
 
+  // Column headers drawn in-canvas: make the reading order explicit.
+  //   需求 → 约束 → 场景 → 判据 → 工件 → 调用函数
+  const headerDefs: Array<{ x: number; label: string }> = [
+    { x: XR, label: '① 需求' },
+    { x: XC, label: '② 约束' },
+    { x: XS, label: '③ 场景' },
+    { x: XO, label: '④ 判据' },
+    { x: XA, label: '⑤ 工件' },
+    { x: XF, label: '⑥ 调用函数' },
+  ];
+  const headerY = Math.max(...Array.from(reqY.values())) + 56;
+  headerDefs.forEach((h, i) => pos.set(`__trace_hdr_${i}`, { x: h.x, y: headerY }));
+
   // Hidden padding nodes: sigma fits the whole graph extent to the viewport, so
   // these leave breathing room for the top view tabs / bottom legend / labels.
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -708,10 +733,17 @@ export const knowledgeGraphToTraceGraphology = (
   });
   const padMidX = (minX + maxX) / 2;
   const padMidY = (minY + maxY) / 2;
+  headerDefs.forEach((h, i) => {
+    graph.addNode(`__trace_hdr_${i}`, {
+      x: h.x, y: headerY, size: 0.5, color: '#0a0a12', label: h.label, nodeType: 'StageHeader' as any,
+      filePath: '', hidden: false, forceLabel: true, mass: 1,
+    });
+  });
+
   [
     [minX - 110, padMidY],
     [maxX + 120, padMidY],
-    [padMidX, maxY + 110],
+    [padMidX, maxY + 46],
     [padMidX, minY - 120],
   ].forEach(([x, y], i) => {
     graph.addNode(`__trace_pad_${i}`, {
@@ -728,7 +760,9 @@ export const knowledgeGraphToTraceGraphology = (
       size: style.sizeMultiplier,
       color: style.color,
       relationType: rel.type,
-      type: 'curved',
+      label: TRACE_EDGE_LABELS[rel.type],
+      forceLabel: true,
+      type: 'curvedArrow',
       curvature: 0.1,
     });
   }
@@ -744,6 +778,8 @@ export const filterGraphByLabels = (
   visibleLabels: NodeLabel[],
 ): void => {
   graph.forEachNode((nodeId, attributes) => {
+    // Stage headers / padding spacers are chrome, not filterable nodes.
+    if ((attributes.nodeType as string) === 'StageHeader' || (attributes.nodeType as string) === 'Spacer') return;
     const isVisible = visibleLabels.includes(attributes.nodeType);
     graph.setNodeAttribute(nodeId, 'hidden', !isVisible);
   });
@@ -800,6 +836,7 @@ export const filterGraphByDepth = (
   const nodesInRange = getNodesWithinHops(graph, selectedNodeId, maxHops);
 
   graph.forEachNode((nodeId, attributes) => {
+    if ((attributes.nodeType as string) === 'StageHeader' || (attributes.nodeType as string) === 'Spacer') return;
     const isLabelVisible = visibleLabels.includes(attributes.nodeType);
     const isInRange = nodesInRange.has(nodeId);
     graph.setNodeAttribute(nodeId, 'hidden', !isLabelVisible || !isInRange);

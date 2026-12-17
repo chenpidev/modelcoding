@@ -165,8 +165,8 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 - 会议室预订案例（文本模型 → IR → 判据 → 场景 → 判定 → 归因/变更 → 统一追溯图）一键复跑通过，产物全在 `out/`。
 - 统一追溯图：`out/trace_graph.json`（29 节点 / 37 边：5 需求、5 约束、5 判据、2 工件、1 被调函数 `_new_id`、11 场景；含 `file`/`line` 与 `calls` 边）。
-- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→判据→工件→函数，场景挂在需求下方），
-  点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
+- **ModelCoding 界面（模型追溯层）**：fork 1.6.12 + overlay；UI 里「追溯链」视图（需求→约束→场景→判据→工件→调用函数，列头 + 边标签 + 关系图例）、
+  「文件流」视图（文件级流水线，FileFlowView.tsx），点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
 - 线上：<https://modelcoding.cn/>（IP <https://175.178.162.35/> 也可；腾讯云 Lighthouse，nginx + 域名/IP 双证书 + 前端登录门禁 admin/123456；
@@ -189,6 +189,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（追溯链重排 + 文件流）**：追溯链列序改为 **需求 → 约束 → 场景 → 判据 → 工件 → 调用函数**（场景独立一列 `XS=400`，`ROW=130`）；
+  列头节点 `① 需求 … ⑥ 调用函数`（`StageHeader`，过滤时豁免）；边改箭头（`EdgeCurvedArrowProgram`）+ 标签（约束 / 编译 / 绑定 / 调用），
+  HAS_SCENARIO 与两条回边（验证 / 实现）放在底部关系图例里说；新增第三个视图「文件流」（`components/FileFlowView.tsx`，按 run_pipeline.py 的文件级流水线，点文件名打开源码）。
 - **2026-12-17（示例名）**：示例展示名改为「会议室预订」：`backend-client.ts` 的 `OFFICIAL_EXAMPLES`
   （`{ name: 'modelcoding', displayName: '会议室预订' }`）+ `exampleDisplayName()`，用在示例卡片、Header 仓库徽标、
   仓库下拉列表与搜索、重分析/删除文案；仓库目录名/API 内部标识仍是 `modelcoding`（不改路径）。
