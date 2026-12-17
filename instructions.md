@@ -169,13 +169,15 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
   点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
+- 线上：<https://175.178.162.35/>（腾讯云 Lighthouse，nginx + Basic Auth（用户名 modelcoding）+ Let's Encrypt IP 证书；
+  GitHub Actions CI/CD：`.github/workflows/ci.yml`、`cd.yml`；部署文档 `deploy/README.md`）。
 
 **下一步（建议顺序）**
 
 1. ✅ 代码层并入 `out/trace_graph.json`；✅ 会议室版四层图；✅ 走 **A 路线（fork GitNexus 加模型层）**，UI 里有「追溯链」视图 + 点节点看源码。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
 3. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema，成本高）。
-4. （可选）部署 ModelCoding 界面（modelcoding.cn / 内网），让外部也能点着看；目前是本机 `run.ps1`（AI 走本机 `.env` 的 MiniMax）。
+4. ✅ 2026-12-17 已上线腾讯云：<https://175.178.162.35/>（见 `deploy/README.md`）。域名 `modelcoding.cn` 解析待手动接入（到时改 nginx `server_name` + 签域名证书）。
 
 **未决问题**
 
@@ -187,6 +189,10 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（部署）**：模型上线腾讯云 Lighthouse `<https://175.178.162.35/>`（nginx 443 + Basic Auth + Let's Encrypt IP 证书 shortlived 自动续期；
+  systemd `modelcoding.service` 跑 `gitnexus serve --port 4747 --host 127.0.0.1`）；新增 `.github/workflows/ci.yml`（确定性流水线 + GitNexus overlay 构建）
+  与 `cd.yml`（rsync → overlay → build:web → 重索引 → 重启 → 校验），Secrets 用 `DEPLOY_*`；新增 `deploy/`（nginx/systemd/README）；
+  `index.html` 注入 `backendUrl: '/'` 让远程访问走同源 API；`/api/local-ai-settings` 只下发占位 key（真实 key 由代理注入）；README 重写为读者视角。
 - **2026-12-17（晚）**：追溯链布局把**需求放最左**（需求 → 约束 → 判据 → 工件 → 被调函数；场景挂需求下方）；左侧新增**环节页签**
   （SysML v2 模型 / 判据 / 场景 / 代码，点条目直接看源码）；代码检查器长行自动换行（默认宽 620）；
   修复 AI 回复偶发不显示（stream 结束时 pending rAF 被 cancel，最后一段没写进 state）。
