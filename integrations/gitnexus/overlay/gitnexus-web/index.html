@@ -13,6 +13,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Same-origin deployment: when the UI is served by the GitNexus server
+      // itself (local, or behind nginx), default the API base to this origin.
+      // Without this the UI falls back to http://localhost:4747 and a remote
+      // visitor only sees the "start a local server" onboarding page.
+      window.__GITNEXUS_CONFIG__ = Object.assign({}, window.__GITNEXUS_CONFIG__, {
+        backendUrl: '/',
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
