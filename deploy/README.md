@@ -1,6 +1,6 @@
 # 部署：ModelCoding on 腾讯云 Lighthouse
 
-线上地址：<https://modelcoding.cn/>（`www.modelcoding.cn` 同；备用 IP：<https://175.178.162.35/>）
+线上地址：<https://175.178.162.35/>（当前；域名 `modelcoding.cn` 的 ICP 备案办理中，被腾讯云未备案阻断）
 
 HTTPS：域名证书（`modelcoding.cn` + `www`，90 天）+ IP 证书（`175.178.162.35`，shortlived 约 6 天），都自动续期；
 演示登录：`admin` / `123456`（前端登录门禁，仅演示用途）。
@@ -89,7 +89,9 @@ HTTP 80 ──▶ 301 → HTTPS（/.well-known/acme-challenge/ 例外，给证�
    **IP 的 443 `default_server` + IP 证书原样保留**，所以 `https://175.178.162.35/` 照旧能访问。
 4. 实测：`https://modelcoding.cn/`、`https://www.modelcoding.cn/`、`https://175.178.162.35/` 均 200；
    `http://` 三个入口均 301 到各自的 `https://$host`；域名证书 SAN = modelcoding.cn、www.modelcoding.cn，IP 证书 SAN = IP。
-5. 腾讯云未出现 webblock 拦截（接入前用 `Host: modelcoding.cn` 试探过，返回正常 nginx 响应）。
+5. 接入前用 `Host: modelcoding.cn` 试探返回过 200，接入后到 15:54 均可访问；**约 15:55 起被腾讯云未备案阻断**：
+   HTTP → 302 `https://dnspod.qcloud.com/static/webblock.html?d=modelcoding.cn`；HTTPS SNI = 域名 → TLS 连接重置。
+   服务器 nginx / 证书正常（服务器上 `curl --resolve modelcoding.cn:443:127.0.0.1` → 200），IP 入口正常。**待腾讯云 ICP 备案通过后恢复**。
 
 ## 注意
 

@@ -12,8 +12,10 @@
 > 上游代码与本文的修改按 **PolyForm Noncommercial 1.0.0** 提供，**仅限非商业用途**（个人学习、学术研究等）；商业使用请联系 GitNexus 作者。
 > 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
-**在线体验**：<https://modelcoding.cn/>（备用 IP：<https://175.178.162.35/>；演示登录：账号 `admin` / 密码 `123456`）
-**代码仓库**：<https://github.com/chenpidev/modelcoding> ｜ **项目主页**：<https://modelcoding.cn/>
+**在线体验**：<https://175.178.162.35/>（演示登录：账号 `admin` / 密码 `123456`）
+**代码仓库**：<https://github.com/chenpidev/modelcoding>
+
+> 域名 `modelcoding.cn` 已解析到同一台服务器、HTTPS 证书也已就绪，但**正在办理腾讯云 ICP 备案**（2026-12-17 起被腾讯云未备案阻断），当前请用上面的 IP 入口；备案通过后主入口改回域名。
 
 ![ModelCoding 追溯链视图](docs/assets/gitnexus-trace-view.png)
 
@@ -45,8 +47,8 @@
 
 ## 在线体验：点开能看什么
 
-打开 <https://modelcoding.cn/> → 登录（演示账号 `admin` / 密码 `123456`）→ 自动进入「会议室预订」示例的「追溯链」视图（仓库目录名 `modelcoding`，界面显示名「会议室预订」）。
-地址栏保持干净：`https://modelcoding.cn/`（不会带 project / repo / server 参数）。IP 入口 <https://175.178.162.35/> 同样可用。
+打开 <https://175.178.162.35/> → 登录（演示账号 `admin` / 密码 `123456`）→ 自动进入「会议室预订」示例的「追溯链」视图（仓库目录名 `modelcoding`，界面显示名「会议室预订」）。
+地址栏保持干净：`https://175.178.162.35/`（不会带 project / repo / server 参数）。域名入口 <https://modelcoding.cn/> 的 ICP 备案办理中，备案通过后改回域名。
 
 1. **一条链**：左→右为 **需求 → 约束 → 场景 → 判据 → 工件 → 调用函数**，每列顶部有 `① 需求` … `⑥ 调用函数` 的列头。
    连线上的字是关系：约束 / 编译 / 绑定 / 调用；底部图例列全 7 种：需求 —约束→ 约束、需求 —场景→ 场景、约束 —编译→ 判据、
@@ -142,7 +144,7 @@ MINIMAX_THINKING_MODE=disabled
 
 ### 4. 部署
 
-线上在腾讯云 Lighthouse（<https://modelcoding.cn/>，IP <https://175.178.162.35/> 也可访问；nginx 反代 + Let's Encrypt 域名/IP 双证书 + 前端登录门禁），
+线上在腾讯云 Lighthouse（<https://175.178.162.35/>；域名 modelcoding.cn 已解析、证书已配，腾讯云 ICP 备案办理中；nginx 反代 + Let's Encrypt 域名/IP 双证书 + 前端登录门禁），
 push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期、Secrets 见 [deploy/README.md](deploy/README.md)。
 
 ---
@@ -200,7 +202,7 @@ push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期�
 
 | 入口 | 地址 |
 |---|---|
-| 在线体验 | <https://modelcoding.cn/>（备用 IP：<https://175.178.162.35/>） |
+| 在线体验 | <https://175.178.162.35/> |
 | 代码仓库 | <https://github.com/chenpidev/modelcoding> |
-| 项目主页 | <https://modelcoding.cn/> |
+| 项目主页 | <https://modelcoding.cn/>（ICP 备案办理中，暂用上方 IP） |
 | 问题反馈 | <https://github.com/chenpidev/modelcoding/issues> |

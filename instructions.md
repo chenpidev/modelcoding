@@ -169,7 +169,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
   「文件流」视图（文件级流水线，FileFlowView.tsx），点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
-- 线上：<https://modelcoding.cn/>（IP <https://175.178.162.35/> 也可；腾讯云 Lighthouse，nginx + 域名/IP 双证书 + 前端登录门禁 admin/123456；
+- 线上：<https://175.178.162.35/>（当前；域名 modelcoding.cn 的 ICP 备案办理中，被腾讯云未备案阻断；腾讯云 Lighthouse，nginx + 域名/IP 双证书 + 前端登录门禁 admin/123456；
   GitHub Actions CI/CD：`.github/workflows/ci.yml`、`cd.yml`；部署文档 `deploy/README.md`）。
 
 **下一步（建议顺序）**
@@ -177,7 +177,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 1. ✅ 代码层并入 `out/trace_graph.json`；✅ 会议室版四层图；✅ 走 **A 路线（fork GitNexus 加模型层）**，UI 里有「追溯链」视图 + 点节点看源码。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
 3. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema，成本高）。
-4. ✅ 2026-12-17 已上线腾讯云：<https://modelcoding.cn/>（`www` 同；IP <https://175.178.162.35/> 仍可用；见 `deploy/README.md`）。
+4. ✅ 2026-12-17 已上线腾讯云：<https://175.178.162.35/>（域名 modelcoding.cn / www 已解析 + 证书就绪，**待腾讯云 ICP 备案**，备案通过后改回域名；见 `deploy/README.md`）。
 
 **未决问题**
 
@@ -189,6 +189,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（域名被腾讯云未备案阻断）**：`modelcoding.cn` 解析 + 证书配好约 1 小时后，腾讯云按未备案域名拦截：HTTP 302 → `dnspod.qcloud.com/static/webblock.html?d=modelcoding.cn`，
+  HTTPS SNI = 域名 的 TLS 握手被 reset；服务器 nginx / 证书 / 后端均正常（服务器侧 `--resolve` 200），`https://175.178.162.35/` 仍 200。
+  README / deploy / 本文件的主链接临时改回 IP，注明「ICP 备案办理中」；备案通过后改回域名。
 - **2026-12-17（追溯链重排 + 文件流）**：追溯链列序改为 **需求 → 约束 → 场景 → 判据 → 工件 → 调用函数**（场景独立一列 `XS=400`，`ROW=130`）；
   列头节点 `① 需求 … ⑥ 调用函数`（`StageHeader`，过滤时豁免）；边改箭头（`EdgeCurvedArrowProgram`）+ 标签（约束 / 编译 / 绑定 / 调用），
   HAS_SCENARIO 与两条回边（验证 / 实现）放在底部关系图例里说；新增第三个视图「文件流」（`components/FileFlowView.tsx`，按 run_pipeline.py 的文件级流水线，点文件名打开源码）。
