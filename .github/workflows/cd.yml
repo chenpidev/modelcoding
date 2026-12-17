@@ -46,7 +46,7 @@ jobs:
       - name: 同步仓库源码到服务器
         run: |
           set -euo pipefail
-          rsync -az --delete \
+          rsync -az --no-owner --no-group --delete \
             --exclude '.git/' \
             --exclude '.github/' \
             --exclude '.venv/' \
@@ -62,6 +62,7 @@ jobs:
           ssh production 'bash -s' <<'REMOTE'
           set -euo pipefail
           cd /opt/modelcoding
+          git config --global --add safe.directory /opt/modelcoding || true
           cp -a integrations/gitnexus/overlay/. third_party/GitNexus/
           cd third_party/GitNexus/gitnexus
           export PATH=/usr/local/bin:$PATH
