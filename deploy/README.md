@@ -1,6 +1,9 @@
 # 部署：ModelCoding on 腾讯云 Lighthouse
 
-线上地址：<https://175.178.162.35/>（HTTPS，IP 证书；演示登录：`admin` / `123456`，前端登录门禁，仅演示用途）
+线上地址：<https://modelcoding.cn/>（`www.modelcoding.cn` 同；备用 IP：<https://175.178.162.35/>）
+
+HTTPS：域名证书（`modelcoding.cn` + `www`，90 天）+ IP 证书（`175.178.162.35`，shortlived 约 6 天），都自动续期；
+演示登录：`admin` / `123456`（前端登录门禁，仅演示用途）。
 
 服务器：腾讯云轻量应用服务器 `lhins-ph7peked`，公网 IP `175.178.162.35`，Ubuntu 24.04，2 vCPU / 3.7 GB / 52 GB。
 服务器登录方式见工作室的服务器信息文档（不在本仓库）。
@@ -15,6 +18,7 @@
                              │         └─ 同源代理 /api/anthropic-proxy → api.minimaxi.com
                              └─ 前端登录页（admin / 123456 → sessionStorage）→ 进入工作台
 HTTP 80 ──▶ 301 → HTTPS（/.well-known/acme-challenge/ 例外，给证书续期用）
+443 按 SNI 分流：SNI = modelcoding.cn / www → 域名 server 块 + 域名证书；无 SNI 或 SNI = IP → default_server + IP 证书
 ```
 
 **登录门禁（仅线上）**：`systemd` 里设 `MODELCODING_AUTH=1` → `/api/app-config` 返回 `authRequired: true` → 前端 `AuthGate` 先显示登录页。
@@ -75,19 +79,22 @@ HTTP 80 ──▶ 301 → HTTPS（/.well-known/acme-challenge/ 例外，给证�
 日常发布：改完推送 `main` 即可；要看日志：`Actions → CD → 部署到腾讯云 Lighthouse`。
 想只重跑部署：Actions 里选 CD → Run workflow（或本地 `gh workflow run cd.yml`）。
 
-## 域名接入（待办：手动）
+## 域名接入（已完成，2026-12-17）
 
-现在直接用 IP（`https://175.178.162.35/`）。等 `modelcoding.cn` 的 DNS 解析做好后：
-
-1. DNS：`modelcoding.cn`（和 `www`）A 记录 → `175.178.162.35`。
-2. nginx：`server_name` 加上 `modelcoding.cn www.modelcoding.cn`；再签域名证书（`certbot certonly --nginx -d modelcoding.cn -d www.modelcoding.cn`），
-   证书路径换到 `/etc/letsencrypt/live/modelcoding.cn/`（或 certbot 自动改）。
-3. 注意腾讯云对**未备案域名**可能返回 webblock 拦截页（我们试 `*.sslip.io` 时遇到过）；域名能否在腾讯云 80/443 正常用要看备案情况。
-4. README / 本文件里的线上地址改域名。
+1. DNS（阿里云云解析）：`modelcoding.cn` 与 `www.modelcoding.cn` 各一条 A 记录 → `175.178.162.35`（TTL 600）。
+2. 域名证书：`/snap/bin/certbot certonly --webroot --webroot-path /var/www/acme -d modelcoding.cn -d www.modelcoding.cn --non-interactive --agree-tos --register-unsafely-without-email`
+   → `/etc/letsencrypt/live/modelcoding.cn/`（有效期到 2027-03-17，90 天；`snap.certbot.renew.timer` 自动续）。
+3. nginx：`deploy/nginx/modelcoding.conf` —— 80 的 `server_name` 加上域名并统一 301 到 `https://$host`；
+   新增 **443 域名 server 块**（SNI 匹配 `modelcoding.cn` / `www.modelcoding.cn`，用域名证书）；
+   **IP 的 443 `default_server` + IP 证书原样保留**，所以 `https://175.178.162.35/` 照旧能访问。
+4. 实测：`https://modelcoding.cn/`、`https://www.modelcoding.cn/`、`https://175.178.162.35/` 均 200；
+   `http://` 三个入口均 301 到各自的 `https://$host`；域名证书 SAN = modelcoding.cn、www.modelcoding.cn，IP 证书 SAN = IP。
+5. 腾讯云未出现 webblock 拦截（接入前用 `Host: modelcoding.cn` 试探过，返回正常 nginx 响应）。
 
 ## 注意
 
 - `.env`、`third_party/`、`.gitnexus/` 都不在 git 里，也不会被 `rsync --delete` 删（已 exclude）。
 - 真实 MiniMax key 只在服务器 `.env`；浏览器拿到的是占位符 `local-proxy`，真实 key 由 `/api/anthropic-proxy` 在服务端注入。
 - 登录门禁是**前端演示门禁**（`admin` / `123456` 写在 `auth-gate.ts`），API 本身没有服务端认证；只适合演示，别当生产安全边界。
-- 证书有效期只有约 6 天（Let's Encrypt shortlived 策略），**不要停掉 `snap.certbot.renew.timer`**。可 `sudo certbot renew --dry-run` 验证。
+- 证书：域名证书 `modelcoding.cn` 90 天 + IP 证书 `175.178.162.35` 约 6 天（Let's Encrypt shortlived），**都靠 `snap.certbot.renew.timer` 自动续**；可 `sudo /snap/bin/certbot renew --dry-run` 验证。
+- 许可：界面基于 GitNexus 1.6.12（PolyForm Noncommercial 1.0.0）；许可与署名见仓库根 `LICENSE` / `NOTICE`。

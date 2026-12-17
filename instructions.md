@@ -169,7 +169,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
   点节点看 SysML / 判据 / GOLDEN 源码；卡片/过滤器/颜色沿用 GitNexus。见 `integrations/gitnexus/`。
 - 图：`docs/assets/traceability-chain-meeting-room.*`（静态四层，论文用）+ `docs/assets/gitnexus-*.png`（界面截图）。
 - 代码图谱（GitNexus）调研：`docs/research.md`；源码快照 `third_party/GitNexus/`（`96ba9a4`，1.6.12，本地不入库）。
-- 线上：<https://175.178.162.35/>（腾讯云 Lighthouse，nginx + Let's Encrypt IP 证书 + 前端登录门禁 admin/123456；
+- 线上：<https://modelcoding.cn/>（IP <https://175.178.162.35/> 也可；腾讯云 Lighthouse，nginx + 域名/IP 双证书 + 前端登录门禁 admin/123456；
   GitHub Actions CI/CD：`.github/workflows/ci.yml`、`cd.yml`；部署文档 `deploy/README.md`）。
 
 **下一步（建议顺序）**
@@ -177,7 +177,7 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 1. ✅ 代码层并入 `out/trace_graph.json`；✅ 会议室版四层图；✅ 走 **A 路线（fork GitNexus 加模型层）**，UI 里有「追溯链」视图 + 点节点看源码。
 2. 用 V1–V4 做"定位/影响对照"：登记表口径 vs 加代码图口径。
 3. （可选）把模型层写进 `.gitnexus` 图库，让 CLI/MCP/Cypher 也能查（改 ingestion + DB schema，成本高）。
-4. ✅ 2026-12-17 已上线腾讯云：<https://175.178.162.35/>（见 `deploy/README.md`）。域名 `modelcoding.cn` 解析待手动接入（到时改 nginx `server_name` + 签域名证书）。
+4. ✅ 2026-12-17 已上线腾讯云：<https://modelcoding.cn/>（`www` 同；IP <https://175.178.162.35/> 仍可用；见 `deploy/README.md`）。
 
 **未决问题**
 
@@ -189,6 +189,9 @@ E3b① 判据 5→5（只改常量）、回归 10/11→11/11；E3b② 判据 5�
 
 ## 8. 历史（新→旧）
 
+- **2026-12-17（域名 + 许可）**：`modelcoding.cn` 与 `www` 的 A 记录指到 `175.178.162.35`；签发域名证书（`/etc/letsencrypt/live/modelcoding.cn/`，90 天）；
+  nginx 加 443 域名 SNI server 块（IP 的 default_server + IP 证书保留 → IP 访问不受影响）；新增根 `LICENSE`（PolyForm Noncommercial 1.0.0）
+  与 `NOTICE`（上游署名、修改版声明、非商业范围）；README 加「许可与来源」与「许可与使用范围」。
 - **2026-12-17（第四轮）**：① 地址栏去参数：连接后不再写 `project/repo/server`，并清掉 search 参数；单示例自动进入（`DropZone`），
   多示例才出选择页。② 场景可定位：`trace_graph_export.py` 新增 `parse_scenario_ranges()` 算 `out/scenarios/room_booking.json`
   行范围（0 基），`model-layer.ts` 把 `startLine/endLine` 透传给 Scenario 节点 → 点场景高亮对应条目。

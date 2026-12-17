@@ -3,7 +3,7 @@
 把 `out/trace_graph.json` 的**模型层**（需求 / 约束 / 判据 / 工件 / 场景）并入 GitNexus 的代码图谱，
 在 GitNexus Web UI 里同时看到 **SysML 模型、判据、代码与整条追溯链**，点节点直接看源码。
 
-- 上游：GitNexus **1.6.12**（commit `96ba9a4`，PolyForm Noncommercial 1.0.0；学术非商用可用）
+- 上游：GitNexus **1.6.12**（commit `96ba9a4`，PolyForm Noncommercial 1.0.0；仅限非商业用途；许可与署名见仓库根 `LICENSE` / `NOTICE`）
 - 快照：`third_party/GitNexus/`（本地，不入库；见 `third_party/README.md`）
 - 本目录：`overlay/`（修改/新增的 34 个源文件）、`apply.ps1`（覆盖进快照）、`run.ps1`（启动服务）
 

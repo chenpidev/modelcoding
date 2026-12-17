@@ -6,9 +6,14 @@
 
 [![CI](https://github.com/chenpidev/modelcoding/actions/workflows/ci.yml/badge.svg)](https://github.com/chenpidev/modelcoding/actions/workflows/ci.yml)
 [![CD](https://github.com/chenpidev/modelcoding/actions/workflows/cd.yml/badge.svg)](https://github.com/chenpidev/modelcoding/actions/workflows/cd.yml)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](LICENSE)
 
-**在线体验**：<https://175.178.162.35/>（演示登录：账号 `admin` / 密码 `123456`；域名 `modelcoding.cn` 解析待接入）
-**代码仓库**：<https://github.com/chenpidev/modelcoding>
+> **许可与来源**：本项目是 [GitNexus](https://github.com/abhigyanpatwari/GitNexus) 1.6.12 的**修改版（fork）**，不是 GitNexus 官方项目，也未获其作者背书。
+> 上游代码与本文的修改按 **PolyForm Noncommercial 1.0.0** 提供，**仅限非商业用途**（个人学习、学术研究等）；商业使用请联系 GitNexus 作者。
+> 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+
+**在线体验**：<https://modelcoding.cn/>（备用 IP：<https://175.178.162.35/>；演示登录：账号 `admin` / 密码 `123456`）
+**代码仓库**：<https://github.com/chenpidev/modelcoding> ｜ **项目主页**：<https://modelcoding.cn/>
 
 ![ModelCoding 追溯链视图](docs/assets/gitnexus-trace-view.png)
 
@@ -40,8 +45,8 @@
 
 ## 在线体验：点开能看什么
 
-打开 <https://175.178.162.35/> → 登录（演示账号 `admin` / 密码 `123456`）→ 自动进入 `modelcoding` 示例的「追溯链」视图。
-地址栏保持干净：`https://175.178.162.35/`（不会带 project / repo / server 参数）。
+打开 <https://modelcoding.cn/> → 登录（演示账号 `admin` / 密码 `123456`）→ 自动进入 `modelcoding` 示例的「追溯链」视图。
+地址栏保持干净：`https://modelcoding.cn/`（不会带 project / repo / server 参数）。IP 入口 <https://175.178.162.35/> 同样可用。
 
 1. **一条链**：左→右为 **需求 → 约束 → 判据 → 工件 → 被调函数**（场景挂在各自需求下方，同一列）。
    节点配色：需求蓝、约束琥珀、判据绿、工件紫、场景玫红。
@@ -132,8 +137,8 @@ MINIMAX_THINKING_MODE=disabled
 
 ### 4. 部署
 
-线上在腾讯云 Lighthouse（`https://175.178.162.35/`，nginx 反代 + Let's Encrypt IP 证书 + 前端登录门禁），
-push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期、Secrets、域名接入步骤见 [deploy/README.md](deploy/README.md)。
+线上在腾讯云 Lighthouse（<https://modelcoding.cn/>，IP <https://175.178.162.35/> 也可访问；nginx 反代 + Let's Encrypt 域名/IP 双证书 + 前端登录门禁），
+push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期、Secrets 见 [deploy/README.md](deploy/README.md)。
 
 ---
 
@@ -177,18 +182,20 @@ push `main` 后 GitHub Actions 自动 CI + CD。服务器布局、证书续期�
 
 ---
 
-## 许可与致谢
+## 许可与使用范围
 
-- 本仓库自身许可待定（仓库暂无 `LICENSE` 文件）。
-- 界面由 **GitNexus 1.6.12**（commit `96ba9a4`，**PolyForm Noncommercial 1.0.0**，学术非商用可用）改造而来；
-  上游代码保留原许可，我们的改动集中在 `integrations/gitnexus/overlay/`；GitNexus 快照不入库。
-- AI 对话由 **MiniMax**（`MiniMax-M3`）提供。
+- 本项目是 **GitNexus 1.6.12**（commit `96ba9a4`）的**修改版（fork）**：不是 GitNexus 官方项目，也未获其作者背书。
+  上游版权归 Abhigyan Patwari；上游许可为 **PolyForm Noncommercial 1.0.0**。完整条款见 [LICENSE](LICENSE)，署名与改动清单见 [NOTICE](NOTICE)。
+- 除另有说明外，本仓库（含对 GitNexus 的修改）按 **PolyForm Noncommercial 1.0.0** 提供，**仅限非商业用途**
+  （个人学习、学术研究、教育 / 公共科研机构使用等）。**商业使用请联系 GitNexus 作者取得商业许可**（<https://akonlabs.com>）。
+- 改动集中在 `integrations/gitnexus/overlay/`；GitNexus 快照 `third_party/GitNexus/` 不入库。
+- 在线演示站仅供学习研究；它是演示环境（前端登录门禁不是生产级认证），按现状提供、不附带担保；AI 对话会把相关上下文发送给 MiniMax（`MiniMax-M3`）。
 
 ## 链接
 
 | 入口 | 地址 |
 |---|---|
-| 在线体验 | <https://175.178.162.35/> |
+| 在线体验 | <https://modelcoding.cn/>（备用 IP：<https://175.178.162.35/>） |
 | 代码仓库 | <https://github.com/chenpidev/modelcoding> |
-| 项目主页 | <https://modelcoding.cn>（域名解析待接入） |
+| 项目主页 | <https://modelcoding.cn/> |
 | 问题反馈 | <https://github.com/chenpidev/modelcoding/issues> |

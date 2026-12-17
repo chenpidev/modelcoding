@@ -120,7 +120,7 @@ export const LoginGate = ({ onSuccess }: LoginGateProps) => {
         </div>
 
         <p className="mt-4 text-center text-[10px] text-text-muted">
-          前端登录门禁仅用于演示环境，不是生产级身份认证。
+          仅供学习研究 · 非商业使用 · 基于 GitNexus 1.6.12 改造。前端登录门禁仅用于演示环境，不是生产级身份认证。
         </p>
       </div>
     </div>
